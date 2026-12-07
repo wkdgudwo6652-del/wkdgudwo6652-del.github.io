@@ -87,6 +87,42 @@ nav button.on{color:var(--blue)}
 .modal .sheet{background:#fff;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom))}
 @media(min-width:720px){.modal{align-items:center}.modal .sheet{border-radius:20px}}
 .flag{color:var(--warn);font-weight:700}
+
+/* ===== 오피스 ===== */
+.office-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.office-top h2{font-size:18px;letter-spacing:-.4px}
+.occ{font-size:13px;color:var(--sub)}
+.occ b{color:var(--ok);font-size:16px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin-bottom:12px}
+.legend span{display:inline-flex;align-items:center;gap:4px}
+.floor{background:repeating-linear-gradient(45deg,#e9edf3 0 14px,#e3e8ef 14px 28px);border-radius:18px;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.pod{background:#fbfaf7;border:2px solid #d9dee6;border-radius:14px;padding:10px 10px 12px;box-shadow:0 2px 0 #cfd5de}
+.pod h4{font-size:13px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;letter-spacing:-.2px}
+.pod h4 small{font-weight:600;color:var(--sub);font-size:11px}
+.desks{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.desk{position:relative;text-align:center;cursor:pointer;padding-top:2px}
+.desk .tbl{height:9px;background:#b8875a;border-radius:3px;margin:-6px 2px 0;position:relative;z-index:1;box-shadow:0 2px 0 #8d6440}
+.desk .mon{position:absolute;left:50%;top:28px;transform:translateX(-50%);width:16px;height:10px;background:#2b3440;border-radius:2px;z-index:2}
+.desk .ava{display:block;margin:0 auto;width:44px;height:44px;image-rendering:pixelated;transition:transform .2s}
+.desk:hover .ava{transform:translateY(-2px)}
+.desk .nm{font-size:10.5px;font-weight:700;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.desk .ps{font-size:9.5px;color:var(--sub)}
+.desk.absent .ava{opacity:.18;filter:grayscale(1)}
+.desk.absent .nm{color:#a3acb9}
+.desk.left .ava{opacity:.45;filter:grayscale(.6)}
+.desk.me .nm{color:var(--blue)}
+.badge{position:absolute;top:0;right:2px;font-size:11px;line-height:1;z-index:3}
+.dot{position:absolute;top:2px;left:4px;width:8px;height:8px;border-radius:50%;z-index:3;border:1.5px solid #fff}
+.dot.in{background:var(--ok)}.dot.late{background:var(--late)}
+.mycard{display:flex;align-items:center;gap:14px}
+.mycard svg{width:72px;height:72px;image-rendering:pixelated;background:#eef3fb;border-radius:14px}
+.opt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.opt button{min-width:38px;height:38px;border-radius:10px;border:2px solid transparent;background:#eef1f5;font-size:12px;font-weight:700;color:var(--txt)}
+.opt button.on{border-color:var(--blue)}
+.sw{width:38px}
+.bubble{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:#fff;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:12px 16px;display:flex;gap:12px;align-items:center;z-index:12;min-width:220px}
+.bubble svg{width:52px;height:52px;image-rendering:pixelated}
+@media(max-width:560px){.floor{grid-template-columns:1fr;padding:8px}.desk .ava{width:40px;height:40px}}
 </style>
 </head>
 <body>
@@ -143,6 +179,24 @@ nav button.on{color:var(--blue)}
           <div class="stat"><b id="mRate">-</b><span>정시출근율</span></div>
         </div>
       </div>
+    </div>
+
+
+    <!-- 오피스 탭 -->
+    <div id="tab-office" class="hidden">
+      <div class="card">
+        <div class="mycard">
+          <div id="myAva"></div>
+          <div style="flex:1"><b id="myAvaName" style="font-size:16px"></b><div class="muted" id="myAvaSub"></div></div>
+          <button class="sm g" id="editAva">🎨 꾸미기</button>
+        </div>
+      </div>
+      <div class="office-top">
+        <h2>🏢 FIRST OFFICE <span class="muted" style="font-size:12px;font-weight:500">스마트스퀘어 B동 19층</span></h2>
+        <div class="occ">지금 출근 <b id="occIn">0</b> / <span id="occAll">0</span>명</div>
+      </div>
+      <div class="legend"><span><i class="dot in" style="position:static;display:inline-block"></i>출근</span><span>🚗 외근</span><span>🌴 휴무</span><span>🌙 퇴근</span><span style="opacity:.5">흐림 = 아직 미출근</span></div>
+      <div class="floor" id="floor"></div>
     </div>
 
     <!-- 기록 탭 -->
@@ -223,6 +277,7 @@ nav button.on{color:var(--blue)}
   </main>
   <nav id="nav">
     <button data-t="home" class="on"><span class="ic">⏰</span>출근</button>
+    <button data-t="office"><span class="ic">🏢</span>오피스</button>
     <button data-t="history"><span class="ic">📅</span>기록</button>
     <button data-t="leave"><span class="ic">📝</span>신청</button>
     <button data-t="admin" id="navAdmin" class="hidden"><span class="ic">📊</span>관리</button>
@@ -242,6 +297,22 @@ nav button.on{color:var(--blue)}
     <button class="btn gray" id="fxClose">닫기</button>
   </div>
 </section>
+
+
+<!-- 캐릭터 꾸미기 -->
+<section id="avaModal" class="modal hidden">
+  <div class="sheet" style="max-height:88vh;overflow:auto">
+    <div style="text-align:center"><div id="avaPrev"></div></div>
+    <label>피부</label><div class="opt" id="oSkin"></div>
+    <label>헤어</label><div class="opt" id="oHair"></div>
+    <label>헤어 색</label><div class="opt" id="oHc"></div>
+    <label>옷 색</label><div class="opt" id="oShirt"></div>
+    <label>소품</label><div class="opt" id="oAcc"></div>
+    <button class="btn" id="avaSave">저장</button>
+    <button class="btn gray" id="avaClose">닫기</button>
+  </div>
+</section>
+<div class="bubble hidden" id="bubble"></div>
 
 <div class="toast" id="toast"></div>
 
@@ -356,7 +427,7 @@ $("inBtn").onclick = async () => {
   try {
     if (mode === "in") {
       const r = await rpc("att_check_in", { p_token: token, p_lat: c.latitude, p_lng: c.longitude, p_acc: c.accuracy });
-      toast(r.status === "지각" ? `${r.time} 출근 · 지각 처리되었습니다` : `${r.time} 출근 완료! 오늘도 파이팅 🔥`);
+      toast(r.status === "지각" ? `${r.time} 출근 · 지각 처리되었습니다` : `${r.time} 출근 완료! 오피스 자리에 캐릭터가 앉았어요 🔥`);
       $("gpsInfo").textContent = `지점과 거리 ${r.dist}m`;
     } else {
       const r = await rpc("att_check_out", { p_token: token, p_lat: c?.latitude ?? null, p_lng: c?.longitude ?? null, p_acc: c?.accuracy ?? null });
@@ -369,9 +440,9 @@ $("inBtn").onclick = async () => {
 // ===== 탭 =====
 document.querySelectorAll("#nav button").forEach(b => b.onclick = () => {
   document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("on", x === b));
-  ["home", "history", "leave", "admin"].forEach(t => $("tab-" + t).classList.toggle("hidden", t !== b.dataset.t));
+  ["home", "office", "history", "leave", "admin"].forEach(t => $("tab-" + t).classList.toggle("hidden", t !== b.dataset.t));
   window.scrollTo(0, 0);
-  ({ home: loadMe, history: loadHistory, leave: loadHistory, admin: loadAdmin })[b.dataset.t]().catch(e => toast(e.message));
+  ({ home: loadMe, office: loadOffice, history: loadHistory, leave: loadHistory, admin: loadAdmin })[b.dataset.t]().catch(e => toast(e.message));
 });
 
 async function loadHistory() {
@@ -477,6 +548,95 @@ $("setHere").onclick = async () => {
 };
 $("setRadius").onclick = async () => {
   try { await rpc("att_admin_settings", { p_token: token, p_lat: null, p_lng: null, p_radius: +$("radius").value }); toast("반경을 저장했습니다"); } catch (e) { toast(e.message); }
+};
+
+
+// ===== 캐릭터 =====
+const SKINS = ["#ffdcc2", "#f6c9a4", "#e0a97f", "#b97d55"];
+const HCS = ["#2b2222", "#5a3825", "#8a5a2b", "#c9a04a", "#7b8594", "#b0413e", "#3b4fa0"];
+const SHIRTS = ["#1f6feb", "#0f2a4a", "#12a150", "#e5484d", "#f59f00", "#7c5cff", "#ffffff", "#2b3440", "#e86fb0"];
+const HAIRS = ["짧은", "삐죽", "긴", "단발", "숏컷", "포니"];
+const ACCS = ["없음", "안경", "모자", "헤드셋", "넥타이"];
+function hash(n) { let x = (n * 2654435761) >>> 0; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (x >>> 0); }; }
+function defAva(id) { const r = hash(id + 7); return { s: r() % 4, h: r() % 6, hc: r() % 5, sh: r() % SHIRTS.length, a: [0, 0, 1, 4, 0, 3][r() % 6] }; }
+function avaOf(p) { const d = defAva(p.id); const a = p.avatar || {}; return { ...d, ...a }; }
+function avatarSVG(a) {
+  const R = [], px = (x, y, w, h, c) => R.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`);
+  const skin = SKINS[a.s] || SKINS[0], hc = HCS[a.hc] || HCS[0], sh = SHIRTS[a.sh] || SHIRTS[0];
+  const dark = "#1b2430";
+  // 몸
+  px(3, 12, 10, 4, sh); px(2, 13, 1, 3, sh); px(13, 13, 1, 3, sh);
+  px(6, 11, 4, 1, skin); px(7, 12, 2, 1, skin);
+  if (a.a === 4) { px(7, 12, 2, 1, "#ffffff"); px(7, 13, 2, 3, "#e5484d"); }
+  // 긴머리 뒷부분
+  if (a.h === 2) { px(3, 4, 2, 8, hc); px(11, 4, 2, 8, hc); }
+  if (a.h === 3) { px(3, 4, 1, 6, hc); px(12, 4, 1, 6, hc); }
+  // 얼굴
+  px(4, 3, 8, 8, skin); px(3, 6, 1, 2, skin); px(12, 6, 1, 2, skin);
+  px(6, 7, 1, 1, dark); px(9, 7, 1, 1, dark);
+  px(7, 9, 2, 1, "#c96b5c");
+  px(5, 8, 1, 1, "rgba(233,120,120,.35)"); px(10, 8, 1, 1, "rgba(233,120,120,.35)");
+  // 머리
+  if (a.h === 0) { px(4, 2, 8, 2, hc); px(4, 4, 1, 2, hc); px(11, 4, 1, 2, hc); }
+  if (a.h === 1) { px(4, 2, 8, 2, hc); px(5, 1, 1, 1, hc); px(7, 0, 1, 2, hc); px(9, 1, 1, 1, hc); px(10, 1, 1, 1, hc); px(4, 4, 1, 1, hc); px(11, 4, 1, 1, hc); }
+  if (a.h === 2) { px(4, 2, 8, 2, hc); px(4, 4, 2, 1, hc); }
+  if (a.h === 3) { px(3, 2, 10, 2, hc); px(3, 4, 4, 1, hc); px(9, 4, 4, 1, hc); }
+  if (a.h === 4) { px(4, 2, 8, 1, hc); px(4, 3, 1, 2, hc); px(11, 3, 1, 2, hc); }
+  if (a.h === 5) { px(4, 2, 8, 2, hc); px(4, 4, 1, 2, hc); px(11, 4, 1, 2, hc); px(12, 3, 2, 2, hc); px(13, 5, 1, 4, hc); }
+  // 소품
+  if (a.a === 1) { px(5, 6, 3, 1, dark); px(8, 6, 3, 1, dark); px(5, 7, 1, 1, dark); px(7, 7, 1, 1, dark); px(8, 7, 1, 1, dark); px(10, 7, 1, 1, dark); px(6, 7, 1, 1, "#9cc3ff"); px(9, 7, 1, 1, "#9cc3ff"); }
+  if (a.a === 2) { px(3, 1, 10, 3, sh === "#ffffff" ? "#0f2a4a" : sh); px(2, 4, 6, 1, sh === "#ffffff" ? "#0f2a4a" : sh); px(7, 2, 2, 1, "#ffffff"); }
+  if (a.a === 3) { px(4, 1, 8, 1, dark); px(3, 2, 1, 4, dark); px(12, 2, 1, 4, dark); px(2, 5, 2, 3, "#3b4252"); px(12, 5, 2, 3, "#3b4252"); px(4, 9, 2, 1, dark); }
+  return `<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">${R.join("")}</svg>`;
+}
+
+let OFFICE = null, offTimer = null;
+async function loadOffice() {
+  OFFICE = await rpc("att_office", { p_token: token });
+  renderOffice();
+  clearInterval(offTimer);
+  offTimer = setInterval(() => { if (!$("tab-office").classList.contains("hidden")) rpc("att_office", { p_token: token }).then(d => { OFFICE = d; renderOffice(); }).catch(() => {}); }, 60000);
+}
+function renderOffice() {
+  const all = OFFICE.staff, me = all.find(p => p.id === OFFICE.me);
+  if (me) {
+    $("myAva").innerHTML = avatarSVG(avaOf(me));
+    $("myAvaName").textContent = `${me.position} ${me.name}`;
+    $("myAvaSub").textContent = { in: "출근 완료 · 자리에 앉아 있어요", field: "외근 중", off: "오늘 휴무", left: "퇴근했어요", absent: "아직 출근 전이에요" }[me.state];
+  }
+  $("occIn").textContent = all.filter(p => p.state === "in").length; $("occAll").textContent = all.length;
+  const teams = []; const map = {};
+  all.forEach(p => { if (!map[p.team]) { map[p.team] = []; teams.push(p.team); } map[p.team].push(p); });
+  teams.sort((a, b) => (a.startsWith("지원") ? -1 : 0) - (b.startsWith("지원") ? -1 : 0));
+  $("floor").innerHTML = teams.map(t => {
+    const ms = map[t]; const n = ms.filter(p => p.state === "in" || p.state === "field").length;
+    return `<div class="pod"><h4>${esc(t)} <small>${n}/${ms.length}</small></h4><div class="desks">${ms.map(p => {
+      const badge = { field: "🚗", off: "🌴", left: "🌙" }[p.state] || "";
+      const dot = p.state === "in" ? `<i class="dot ${p.status === "지각" ? "late" : "in"}"></i>` : "";
+      return `<div class="desk ${p.state} ${p.id === OFFICE.me ? "me" : ""}" onclick="showPerson(${p.id})">${dot}${badge ? `<span class="badge">${badge}</span>` : ""}
+        <div class="ava">${avatarSVG(avaOf(p))}</div><div class="tbl"></div><div class="nm">${esc(p.name)}</div><div class="ps">${esc(p.position)}</div></div>`;
+    }).join("")}</div></div>`;
+  }).join("");
+}
+window.showPerson = id => {
+  const p = OFFICE.staff.find(x => x.id === id); if (!p) return;
+  const st = { in: "출근" + (p.check_in ? ` · ${p.check_in}` : "") + (p.status === "지각" ? " (지각)" : ""), field: "외근 중", off: "휴무", left: "퇴근", absent: "미출근" }[p.state];
+  const b = $("bubble"); b.innerHTML = `${avatarSVG(avaOf(p))}<div><b>${esc(p.name)}</b> <span class="muted">${esc(p.position)}</span><div class="muted">${esc(p.team)}</div><div style="font-size:13px;margin-top:2px">${esc(st)}</div></div>`;
+  b.classList.remove("hidden"); clearTimeout(b._h); b._h = setTimeout(() => b.classList.add("hidden"), 3000);
+};
+
+let AVA = null;
+function renderAvaEditor() {
+  $("avaPrev").innerHTML = `<div style="width:120px;height:120px;margin:0 auto;background:#eef3fb;border-radius:18px">${avatarSVG(AVA)}</div>`;
+  const opt = (el, n, key, label) => { $(el).innerHTML = Array.from({ length: n }, (_, i) => `<button class="${AVA[key] === i ? "on" : ""} ${label ? "" : "sw"}" data-i="${i}" style="${label ? "" : `background:${[SKINS, HCS, SHIRTS][["s", "hc", "sh"].indexOf(key)][i]}`}">${label ? label[i] : ""}</button>`).join("");
+    $(el).querySelectorAll("button").forEach(b => b.onclick = () => { AVA[key] = +b.dataset.i; renderAvaEditor(); }); };
+  opt("oSkin", SKINS.length, "s"); opt("oHair", HAIRS.length, "h", HAIRS); opt("oHc", HCS.length, "hc"); opt("oShirt", SHIRTS.length, "sh"); opt("oAcc", ACCS.length, "a", ACCS);
+}
+$("editAva").onclick = () => { const me = OFFICE.staff.find(p => p.id === OFFICE.me); AVA = avaOf(me); renderAvaEditor(); $("avaModal").classList.remove("hidden"); };
+$("avaClose").onclick = () => $("avaModal").classList.add("hidden");
+$("avaSave").onclick = async () => {
+  try { await rpc("att_set_avatar", { p_token: token, p_avatar: AVA }); $("avaModal").classList.add("hidden"); toast("캐릭터를 저장했어요!"); loadOffice(); }
+  catch (e) { toast(e.message); }
 };
 
 boot();
