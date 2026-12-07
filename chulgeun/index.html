@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a4a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="퍼스트 출근">
+<title>퍼스트지점 출근</title>
+<style>
+:root{--navy:#0f2a4a;--blue:#1f6feb;--bg:#f3f5f8;--card:#fff;--line:#e3e7ee;--txt:#1b2430;--sub:#6b7686;
+--ok:#12a150;--late:#e5484d;--warn:#f59f00;--out:#7c5cff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif;background:var(--bg);color:var(--txt);-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;border:0}
+input,select,textarea{font-family:inherit;font-size:16px}
+.hidden{display:none!important}
+header{background:var(--navy);color:#fff;padding:14px 18px calc(14px);padding-top:calc(14px + env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5}
+header .brand{font-weight:800;font-size:17px;letter-spacing:-.3px}
+header .brand small{display:block;font-weight:500;font-size:11px;opacity:.7;letter-spacing:0}
+header .who{font-size:13px;text-align:right;opacity:.9}
+header .who a{color:#9cc3ff;font-size:12px;text-decoration:none}
+main{max-width:980px;margin:0 auto;padding:16px 14px 100px}
+.card{background:var(--card);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(15,42,74,.06)}
+.card h3{font-size:15px;margin-bottom:12px;letter-spacing:-.3px}
+.muted{color:var(--sub);font-size:13px}
+/* 로그인 */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(160deg,#0f2a4a,#1d4b80)}
+#login .box{background:#fff;border-radius:20px;padding:28px 22px;width:100%;max-width:380px}
+#login h1{font-size:22px;letter-spacing:-.5px;margin-bottom:4px}
+#login p{color:var(--sub);font-size:13px;margin-bottom:22px}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
+.inp{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+.inp:focus{outline:none;border-color:var(--blue)}
+.btn{display:block;width:100%;padding:14px;border-radius:12px;background:var(--blue);color:#fff;font-weight:700;font-size:16px;margin-top:18px}
+.btn.gray{background:#eef1f5;color:var(--txt)}
+.btn:disabled{opacity:.5}
+.err{color:var(--late);font-size:13px;margin-top:10px;min-height:18px}
+/* 출근 */
+.clock{text-align:center;padding:26px 18px}
+.clock .date{color:var(--sub);font-size:14px}
+.clock .time{font-size:46px;font-weight:800;letter-spacing:-1.5px;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.big{width:100%;padding:20px;border-radius:16px;font-size:20px;font-weight:800;color:#fff;margin-top:16px;letter-spacing:-.3px}
+.big.in{background:var(--blue)}
+.big.outb{background:var(--navy)}
+.big.done{background:#c9d1dc}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--bg);border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:20px}
+.stat span{font-size:12px;color:var(--sub)}
+.pill{display:inline-block;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:700}
+.p-정상{background:#e3f6eb;color:var(--ok)}.p-지각{background:#fde8e8;color:var(--late)}
+.p-외근{background:#efeaff;color:var(--out)}.p-미출근{background:#eef1f5;color:var(--sub)}
+.p-대기{background:#fff4db;color:#b27400}.p-승인{background:#e3f6eb;color:var(--ok)}.p-반려{background:#fde8e8;color:var(--late)}
+.p-휴무{background:#e6f0ff;color:var(--blue)}
+.gpsinfo{font-size:13px;color:var(--sub);text-align:center;margin-top:10px;min-height:18px}
+/* 리스트 */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;color:var(--sub);font-weight:600;text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff}
+td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.num,th.num{text-align:center}
+.tw{overflow-x:auto;max-height:65vh;overflow-y:auto}
+th,td,.pill,.sm{white-space:nowrap}
+@media(max-width:560px){.hide-m{display:none}td,th{padding:10px 4px;font-size:13px}}
+/* 탭바 */
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;background:none;padding:10px 0 12px;font-size:12px;color:var(--sub);font-weight:600}
+nav button .ic{display:block;font-size:20px;margin-bottom:2px}
+nav button.on{color:var(--blue)}
+.seg{display:flex;background:#eef1f5;border-radius:12px;padding:4px;gap:4px;margin-bottom:14px;overflow-x:auto}
+.seg button{flex:1;padding:9px 10px;border-radius:9px;background:none;font-weight:700;font-size:14px;color:var(--sub);white-space:nowrap}
+.seg button.on{background:#fff;color:var(--txt);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row .inp{flex:1;min-width:120px}
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.summary .stat b{font-size:22px}
+.chip{background:#eef1f5;border-radius:10px;padding:7px 12px;font-size:13px;font-weight:600;color:var(--txt)}
+.chip.on{background:var(--navy);color:#fff}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.sm{padding:6px 10px;border-radius:8px;font-size:13px;font-weight:700}
+.sm.ok{background:#e3f6eb;color:var(--ok)}.sm.no{background:#fde8e8;color:var(--late)}.sm.g{background:#eef1f5;color:var(--txt)}
+.leaveitem{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);gap:10px}
+.leaveitem:last-child{border:0}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1b2430;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;z-index:20;max-width:90%;text-align:center;opacity:0;transition:.25s;pointer-events:none}
+.toast.show{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:15}
+.modal .sheet{background:#fff;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom))}
+@media(min-width:720px){.modal{align-items:center}.modal .sheet{border-radius:20px}}
+.flag{color:var(--warn);font-weight:700}
+</style>
+</head>
+<body>
+
+<!-- 로그인 -->
+<section id="login" class="hidden">
+  <div class="box">
+    <h1>퍼스트지점 출근</h1>
+    <p>KS오토플랜 퍼스트지점 임직원 전용</p>
+    <label>휴대폰 번호</label>
+    <input id="lPhone" class="inp" inputmode="numeric" placeholder="01012345678" autocomplete="username">
+    <label>비밀번호</label>
+    <input id="lPin" class="inp" type="password" inputmode="numeric" placeholder="처음엔 휴대폰 뒷 4자리" autocomplete="current-password">
+    <button class="btn" id="lBtn">로그인</button>
+    <div class="err" id="lErr"></div>
+  </div>
+</section>
+
+<!-- 비밀번호 변경 -->
+<section id="pinModal" class="modal hidden">
+  <div class="sheet">
+    <h3 style="font-size:18px;margin-bottom:6px">비밀번호를 새로 정해 주세요</h3>
+    <p class="muted">숫자 4~6자리 · 휴대폰 뒷자리와 다르게</p>
+    <label>새 비밀번호</label>
+    <input id="nPin1" class="inp" type="password" inputmode="numeric" maxlength="6">
+    <label>한 번 더</label>
+    <input id="nPin2" class="inp" type="password" inputmode="numeric" maxlength="6">
+    <button class="btn" id="nBtn">저장</button>
+    <div class="err" id="nErr"></div>
+  </div>
+</section>
+
+<!-- 앱 -->
+<section id="app" class="hidden">
+  <header>
+    <div class="brand">FIRST 퍼스트지점<small>KS오토플랜 출근 관리</small></div>
+    <div class="who"><span id="whoName"></span><br><a href="#" id="logout">로그아웃</a></div>
+  </header>
+  <main>
+    <!-- 출근 탭 -->
+    <div id="tab-home">
+      <div class="card clock">
+        <div class="date" id="cDate"></div>
+        <div class="time" id="cTime">--:--:--</div>
+        <div id="cStatus" class="muted"></div>
+        <button class="big in" id="inBtn">출근하기</button>
+        <div class="gpsinfo" id="gpsInfo"></div>
+      </div>
+      <div class="card">
+        <h3>이번 달 나의 출근</h3>
+        <div class="stats">
+          <div class="stat"><b id="mDays">0</b><span>출근일</span></div>
+          <div class="stat"><b id="mLate">0</b><span>지각</span></div>
+          <div class="stat"><b id="mRate">-</b><span>정시출근율</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 기록 탭 -->
+    <div id="tab-history" class="hidden">
+      <div class="card">
+        <div class="row" style="margin-bottom:12px"><h3 style="margin:0;flex:1">출근 기록</h3>
+          <input type="month" id="hMonth" class="inp" style="flex:0 0 160px"></div>
+        <div class="tw"><table><thead><tr><th>날짜</th><th class="num">출근</th><th class="num">퇴근</th><th class="num">상태</th></tr></thead>
+        <tbody id="hBody"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- 신청 탭 -->
+    <div id="tab-leave" class="hidden">
+      <div class="card">
+        <h3>외근 · 휴무 신청</h3>
+        <label>날짜</label><input type="date" id="rDate" class="inp">
+        <label>종류</label>
+        <select id="rKind" class="inp"><option>외근</option><option>연차</option><option>오전반차</option><option>오후반차</option><option>병가</option><option>기타</option></select>
+        <label>사유</label><input id="rReason" class="inp" placeholder="예) 고객 출고 미팅 (부평)">
+        <button class="btn" id="rBtn">신청하기</button>
+        <p class="muted" style="margin-top:10px">외근이 승인되면 그날은 지점 밖에서도 출근 체크가 됩니다.</p>
+      </div>
+      <div class="card"><h3>내 신청 내역</h3><div id="rList"></div></div>
+    </div>
+
+    <!-- 관리 탭 -->
+    <div id="tab-admin" class="hidden">
+      <div class="seg" id="aSeg">
+        <button data-v="day" class="on">오늘 현황</button>
+        <button data-v="month">월간 통계</button>
+        <button data-v="leaves">신청 승인 <span id="pendCnt"></span></button>
+        <button data-v="set" id="setTabBtn">설정</button>
+      </div>
+
+      <div id="a-day">
+        <div class="card">
+          <div class="row" style="margin-bottom:12px"><input type="date" id="aDate" class="inp" style="flex:0 0 170px"><span class="muted" id="aScope"></span></div>
+          <div class="summary">
+            <div class="stat"><b id="sIn" style="color:var(--ok)">0</b><span>출근</span></div>
+            <div class="stat"><b id="sLate" style="color:var(--late)">0</b><span>지각</span></div>
+            <div class="stat"><b id="sOff" style="color:var(--blue)">0</b><span>외근·휴무</span></div>
+            <div class="stat"><b id="sNo">0</b><span>미출근</span></div>
+          </div>
+          <div class="chips" id="teamChips"></div>
+          <div class="tw"><table><thead><tr><th>이름</th><th class="hide-m">팀</th><th class="num">출근</th><th class="num">퇴근</th><th class="num">상태</th><th class="num">거리</th><th></th></tr></thead>
+          <tbody id="aBody"></tbody></table></div>
+          <p class="muted" style="margin-top:10px">거리 = 출근 시 지점과의 거리(m). <span class="flag">⚠</span> 표시는 GPS 정확도 값이 비정상(0m 등)이라 확인이 필요한 기록입니다.</p>
+        </div>
+      </div>
+
+      <div id="a-month" class="hidden">
+        <div class="card">
+          <div class="row" style="margin-bottom:12px"><input type="month" id="aMonth" class="inp" style="flex:0 0 170px"><span class="muted">지각 많은 순으로 정렬</span></div>
+          <div class="chips" id="teamChips2"></div>
+          <div class="tw"><table><thead><tr><th>이름</th><th class="hide-m">팀</th><th class="num">출근</th><th class="num">지각</th><th class="num">외근</th><th class="num">휴무</th><th class="num">정시율</th><th class="num">평균출근</th></tr></thead>
+          <tbody id="mBody"></tbody></table></div>
+        </div>
+        <div class="card"><h3>팀별 정시출근율</h3><div id="teamRank"></div></div>
+      </div>
+
+      <div id="a-leaves" class="hidden">
+        <div class="card"><h3>외근·휴무 신청</h3><div id="aLeaves"></div></div>
+      </div>
+
+      <div id="a-set" class="hidden">
+        <div class="card">
+          <h3>지점 위치 설정</h3>
+          <p class="muted">지점 사무실 안에서 아래 버튼을 누르면 현재 위치가 출근 기준점으로 저장됩니다.</p>
+          <div id="curLoc" class="muted" style="margin:10px 0"></div>
+          <label>인증 반경 (m)</label>
+          <input id="radius" class="inp" type="number" min="50" max="1000" step="10">
+          <button class="btn" id="setHere">📍 지금 위치를 지점으로 저장</button>
+          <button class="btn gray" id="setRadius">반경만 저장</button>
+        </div>
+      </div>
+    </div>
+  </main>
+  <nav id="nav">
+    <button data-t="home" class="on"><span class="ic">⏰</span>출근</button>
+    <button data-t="history"><span class="ic">📅</span>기록</button>
+    <button data-t="leave"><span class="ic">📝</span>신청</button>
+    <button data-t="admin" id="navAdmin" class="hidden"><span class="ic">📊</span>관리</button>
+  </nav>
+</section>
+
+<!-- 기록 수정 -->
+<section id="fixModal" class="modal hidden">
+  <div class="sheet">
+    <h3 style="font-size:18px" id="fxTitle">기록 수정</h3>
+    <div class="row"><div style="flex:1"><label>출근</label><input id="fxIn" type="time" class="inp"></div>
+      <div style="flex:1"><label>퇴근</label><input id="fxOut" type="time" class="inp"></div></div>
+    <label>상태</label><select id="fxSt" class="inp"><option>정상</option><option>지각</option><option>외근</option></select>
+    <label>메모</label><input id="fxNote" class="inp" placeholder="예) 휴대폰 GPS 오류로 수기 처리">
+    <button class="btn" id="fxSave">저장</button>
+    <button class="btn gray" id="fxPin">이 직원 비밀번호 초기화</button>
+    <button class="btn gray" id="fxClose">닫기</button>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== 설정 (Supabase) =====
+const SB_URL = "https://gwzrnjlokztsphqccqaz.supabase.co";
+const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd3enJuamxva3p0c3BocWNjcWF6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI0ODY1ODUsImV4cCI6MjEwODA2MjU4NX0.MDGQYrhskGqD89YF-lhnEvioiiBeSgaSjiI2m8qCtGo";
+
+const $ = id => document.getElementById(id);
+let token = null; try { token = localStorage.getItem("att_token"); } catch (e) {}
+let ME = null, SET = null, DAY = [], MONTH = [], teamFilter = "전체", teamFilter2 = "전체", fixTarget = null;
+
+async function rpc(fn, args = {}) {
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` },
+    body: JSON.stringify(args)
+  });
+  const t = await r.text();
+  const d = t ? JSON.parse(t) : null;
+  if (!r.ok) {
+    const msg = (d && d.message) || "오류가 발생했습니다.";
+    if (msg.includes("로그인이 만료")) { logout(); }
+    throw new Error(msg);
+  }
+  return d;
+}
+function toast(m, ms = 2600) { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), ms); }
+const pad = n => String(n).padStart(2, "0");
+function kst() { const d = new Date(); return new Date(d.getTime() + (d.getTimezoneOffset() + 540) * 60000); }
+function ymd(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+function ym(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; }
+const WD = ["일", "월", "화", "수", "목", "금", "토"];
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const pill = s => `<span class="pill p-${esc(s)}">${esc(s)}</span>`;
+
+function getPos() {
+  return new Promise((res, rej) => {
+    if (!navigator.geolocation) return rej(new Error("이 기기는 위치 확인을 지원하지 않습니다."));
+    navigator.geolocation.getCurrentPosition(
+      p => res(p.coords),
+      e => rej(new Error(e.code === 1 ? "위치 권한이 꺼져 있습니다. 브라우저 설정에서 위치 허용 후 다시 눌러주세요." : "위치를 가져오지 못했습니다. 잠시 후 다시 시도해 주세요.")),
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+  });
+}
+
+// ===== 로그인 =====
+$("lBtn").onclick = async () => {
+  $("lErr").textContent = ""; $("lBtn").disabled = true;
+  try {
+    const d = await rpc("att_login", { p_phone: $("lPhone").value, p_pin: $("lPin").value });
+    token = d.token; localStorage.setItem("att_token", token); await boot();
+  } catch (e) { $("lErr").textContent = e.message; }
+  $("lBtn").disabled = false;
+};
+$("lPin").addEventListener("keydown", e => { if (e.key === "Enter") $("lBtn").click(); });
+function logout() { if (token) rpc("att_logout", { p_token: token }).catch(() => {}); token = null; localStorage.removeItem("att_token"); $("app").classList.add("hidden"); $("login").classList.remove("hidden"); }
+$("logout").onclick = e => { e.preventDefault(); logout(); };
+
+$("nBtn").onclick = async () => {
+  $("nErr").textContent = "";
+  if ($("nPin1").value !== $("nPin2").value) return $("nErr").textContent = "두 번호가 다릅니다.";
+  try { await rpc("att_change_pin", { p_token: token, p_new: $("nPin1").value }); $("pinModal").classList.add("hidden"); toast("비밀번호가 저장되었습니다."); }
+  catch (e) { $("nErr").textContent = e.message; }
+};
+
+// ===== 메인 =====
+async function boot() {
+  if (!token) { $("login").classList.remove("hidden"); return; }
+  try { await loadMe(); } catch (e) { logout(); $("lErr").textContent = e.message; return; }
+  $("login").classList.add("hidden"); $("app").classList.remove("hidden");
+  $("whoName").textContent = `${ME.team} · ${ME.position} ${ME.name}`;
+  if (ME.must_change_pin) $("pinModal").classList.remove("hidden");
+  if (ME.role !== "staff") $("navAdmin").classList.remove("hidden");
+  if (ME.role !== "admin") $("setTabBtn").classList.add("hidden");
+  const n = kst();
+  $("hMonth").value = ym(n); $("aMonth").value = ym(n); $("aDate").value = ymd(n); $("rDate").value = ymd(n);
+}
+async function loadMe() {
+  const d = await rpc("att_me", { p_token: token });
+  ME = d.me; SET = d.settings;
+  const rec = d.record, lv = d.leave_today;
+  const btn = $("inBtn");
+  let st = "";
+  if (!rec || !rec.check_in) {
+    btn.className = "big in"; btn.textContent = "출근하기"; btn.disabled = false; btn.dataset.mode = "in";
+    st = lv ? `오늘 ${lv.kind} ${pill(lv.status)}` : `출근 기준 ${SET.start_time.slice(0, 5)} · ${SET.late_after.slice(0, 5)}부터 지각`;
+  } else if (!rec.check_out) {
+    btn.className = "big outb"; btn.textContent = "퇴근하기"; btn.disabled = false; btn.dataset.mode = "out";
+    st = `${rec.check_in.slice(11, 16)} 출근 ${pill(rec.status)}`;
+  } else {
+    btn.className = "big done"; btn.textContent = "오늘 근무 완료"; btn.disabled = true; btn.dataset.mode = "";
+    st = `${rec.check_in.slice(11, 16)} 출근 ${pill(rec.status)} · ${rec.check_out.slice(11, 16)} 퇴근`;
+  }
+  $("cStatus").innerHTML = st;
+  const m = d.month; $("mDays").textContent = m.days; $("mLate").textContent = m.late;
+  $("mRate").textContent = m.days ? Math.round((m.days - m.late) / m.days * 100) + "%" : "-";
+}
+setInterval(() => { const n = kst(); $("cTime").textContent = `${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(n.getSeconds())}`;
+  $("cDate").textContent = `${n.getMonth() + 1}월 ${n.getDate()}일 (${WD[n.getDay()]})`; }, 500);
+
+$("inBtn").onclick = async () => {
+  const mode = $("inBtn").dataset.mode; if (!mode) return;
+  if (mode === "out") {
+    const n = kst(); const [eh, em] = SET.end_time.split(":").map(Number);
+    if (n.getHours() * 60 + n.getMinutes() < eh * 60 + em && !confirm(`퇴근 시간(${SET.end_time.slice(0, 5)}) 전입니다. 퇴근 처리할까요?`)) return;
+  }
+  $("inBtn").disabled = true; $("gpsInfo").textContent = "📍 위치 확인 중…";
+  let c = null;
+  try { c = await getPos(); }
+  catch (e) { if (mode === "in") { $("gpsInfo").textContent = e.message; $("inBtn").disabled = false; return; } }
+  try {
+    if (mode === "in") {
+      const r = await rpc("att_check_in", { p_token: token, p_lat: c.latitude, p_lng: c.longitude, p_acc: c.accuracy });
+      toast(r.status === "지각" ? `${r.time} 출근 · 지각 처리되었습니다` : `${r.time} 출근 완료! 오늘도 파이팅 🔥`);
+      $("gpsInfo").textContent = `지점과 거리 ${r.dist}m`;
+    } else {
+      const r = await rpc("att_check_out", { p_token: token, p_lat: c?.latitude ?? null, p_lng: c?.longitude ?? null, p_acc: c?.accuracy ?? null });
+      toast(`${r.time} 퇴근 완료. 수고하셨습니다!`); $("gpsInfo").textContent = "";
+    }
+  } catch (e) { $("gpsInfo").textContent = e.message; }
+  await loadMe();
+};
+
+// ===== 탭 =====
+document.querySelectorAll("#nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("on", x === b));
+  ["home", "history", "leave", "admin"].forEach(t => $("tab-" + t).classList.toggle("hidden", t !== b.dataset.t));
+  window.scrollTo(0, 0);
+  ({ home: loadMe, history: loadHistory, leave: loadHistory, admin: loadAdmin })[b.dataset.t]().catch(e => toast(e.message));
+});
+
+async function loadHistory() {
+  const d = await rpc("att_my_history", { p_token: token, p_month: $("hMonth").value });
+  $("hBody").innerHTML = d.records.length ? d.records.map(r => { const dt = new Date(r.work_date + "T00:00:00");
+    return `<tr><td>${dt.getMonth() + 1}/${dt.getDate()} (${WD[dt.getDay()]})</td><td class="num">${r.check_in || "-"}</td><td class="num">${r.check_out || "-"}</td><td class="num">${r.status ? pill(r.status) : "-"}</td></tr>`; }).join("")
+    : `<tr><td colspan="4" class="muted" style="text-align:center;padding:24px">기록이 없습니다</td></tr>`;
+  $("rList").innerHTML = d.leaves.length ? d.leaves.map(l => `<div class="leaveitem"><div><b>${esc(l.req_date)}</b> · ${esc(l.kind)}<div class="muted">${esc(l.reason || "")}</div></div>
+    <div>${pill(l.status)} ${l.status === "대기" ? `<button class="sm g" onclick="cancelLeave(${l.id})">취소</button>` : ""}</div></div>`).join("")
+    : `<p class="muted">신청 내역이 없습니다</p>`;
+}
+$("hMonth").onchange = () => loadHistory().catch(e => toast(e.message));
+window.cancelLeave = async id => { try { await rpc("att_cancel_leave", { p_token: token, p_id: id }); toast("취소되었습니다"); loadHistory(); } catch (e) { toast(e.message); } };
+$("rBtn").onclick = async () => {
+  try { await rpc("att_request_leave", { p_token: token, p_date: $("rDate").value, p_kind: $("rKind").value, p_reason: $("rReason").value });
+    toast(ME.role === "admin" ? "등록되었습니다" : "신청되었습니다. 팀장 승인 후 반영됩니다."); $("rReason").value = ""; loadHistory(); }
+  catch (e) { toast(e.message); }
+};
+
+// ===== 관리 =====
+let aView = "day";
+document.querySelectorAll("#aSeg button").forEach(b => b.onclick = () => {
+  aView = b.dataset.v; document.querySelectorAll("#aSeg button").forEach(x => x.classList.toggle("on", x === b));
+  ["day", "month", "leaves", "set"].forEach(v => $("a-" + v).classList.toggle("hidden", v !== aView));
+  loadAdmin().catch(e => toast(e.message));
+});
+$("aDate").onchange = () => loadAdmin().catch(e => toast(e.message));
+$("aMonth").onchange = () => loadAdmin().catch(e => toast(e.message));
+
+async function loadAdmin() {
+  rpc("att_admin_leaves", { p_token: token }).then(l => { const p = l.filter(x => x.status === "대기").length; $("pendCnt").textContent = p ? `(${p})` : ""; if (aView === "leaves") renderLeaves(l); });
+  $("aScope").textContent = ME.role === "admin" ? "지점 전체" : `${ME.team}만 표시`;
+  if (aView === "day") { DAY = await rpc("att_admin_day", { p_token: token, p_date: $("aDate").value }); renderDay(); }
+  if (aView === "month") { MONTH = await rpc("att_admin_month", { p_token: token, p_month: $("aMonth").value }); renderMonth(); }
+  if (aView === "set") {
+    const d = await rpc("att_me", { p_token: token }); SET = d.settings;
+    $("curLoc").textContent = SET.lat ? `현재 기준점: ${SET.lat.toFixed(5)}, ${SET.lng.toFixed(5)}` : "⚠ 아직 지점 위치가 설정되지 않았습니다.";
+    $("radius").value = SET.radius_m;
+  }
+}
+function chips(el, list, cur, cb) {
+  const teams = ["전체", ...new Set(list.map(x => x.team))];
+  el.innerHTML = teams.length > 2 ? teams.map(t => `<button class="chip ${t === cur ? "on" : ""}" data-t="${esc(t)}">${esc(t)}</button>`).join("") : "";
+  el.querySelectorAll("button").forEach(b => b.onclick = () => cb(b.dataset.t));
+}
+function dayState(r) {
+  if (r.check_in) return r.status || "정상";
+  if (r.leave && r.leave.includes("승인")) return r.leave.startsWith("외근") ? "외근" : "휴무";
+  return "미출근";
+}
+function renderDay() {
+  const rows = DAY.filter(r => teamFilter === "전체" || r.team === teamFilter);
+  const c = s => rows.filter(r => dayState(r) === s).length;
+  $("sIn").textContent = c("정상") + c("지각") + rows.filter(r => r.check_in && r.status === "외근").length;
+  $("sLate").textContent = c("지각"); $("sOff").textContent = rows.filter(r => !r.check_in && ["외근", "휴무"].includes(dayState(r))).length; $("sNo").textContent = c("미출근");
+  chips($("teamChips"), DAY, teamFilter, t => { teamFilter = t; renderDay(); });
+  const order = { 미출근: 0, 지각: 1, 외근: 2, 휴무: 3, 정상: 4 };
+  rows.sort((a, b) => order[dayState(a)] - order[dayState(b)] || a.sort - b.sort);
+  $("aBody").innerHTML = rows.map(r => { const s = dayState(r); const flag = r.check_in && r.in_acc !== null && r.in_acc <= 1 ? ' <span class="flag" title="GPS 정확도 비정상">⚠</span>' : "";
+    return `<tr><td><b>${esc(r.name)}</b> <span class="muted">${esc(r.position)}</span></td><td class="muted hide-m">${esc(r.team)}</td>
+    <td class="num">${r.check_in || "-"}</td><td class="num">${r.check_out || "-"}</td><td class="num">${pill(s)}${r.leave && !r.leave.includes("승인") ? `<div class="muted">${esc(r.leave)}</div>` : ""}</td>
+    <td class="num muted">${r.in_dist ?? "-"}${flag}</td><td><button class="sm g" onclick="openFix(${r.id})">수정</button></td></tr>`; }).join("");
+}
+function renderMonth() {
+  const rows = MONTH.filter(r => teamFilter2 === "전체" || r.team === teamFilter2).sort((a, b) => b.late - a.late || a.sort - b.sort);
+  chips($("teamChips2"), MONTH, teamFilter2, t => { teamFilter2 = t; renderMonth(); });
+  const rate = r => r.days ? Math.round((r.days - r.late) / r.days * 100) : null;
+  $("mBody").innerHTML = rows.map(r => `<tr><td><b>${esc(r.name)}</b> <span class="muted">${esc(r.position)}</span></td><td class="muted hide-m">${esc(r.team)}</td>
+    <td class="num">${r.days}</td><td class="num" style="${r.late ? "color:var(--late);font-weight:700" : ""}">${r.late}</td><td class="num">${r.outside}</td><td class="num">${r.leave_days}</td>
+    <td class="num">${rate(r) === null ? "-" : rate(r) + "%"}</td><td class="num muted">${r.avg_in || "-"}</td></tr>`).join("");
+  const t = {}; MONTH.forEach(r => { t[r.team] ??= { d: 0, l: 0, n: 0 }; t[r.team].d += +r.days; t[r.team].l += +r.late; t[r.team].n++; });
+  const tr = Object.entries(t).filter(([, v]) => v.d).map(([k, v]) => [k, Math.round((v.d - v.l) / v.d * 100), v.l]).sort((a, b) => b[1] - a[1]);
+  $("teamRank").innerHTML = tr.length ? tr.map(([k, p, l], i) => `<div style="margin:8px 0"><div class="row" style="justify-content:space-between"><b>${i + 1}. ${esc(k)}</b><span>${p}% <span class="muted">· 지각 ${l}</span></span></div>
+    <div style="height:8px;background:#eef1f5;border-radius:9px;margin-top:5px"><div style="width:${p}%;height:100%;background:${p >= 95 ? "var(--ok)" : p >= 85 ? "var(--warn)" : "var(--late)"};border-radius:9px"></div></div></div>`).join("") : `<p class="muted">이번 달 기록이 없습니다</p>`;
+}
+function renderLeaves(l) {
+  $("aLeaves").innerHTML = l.length ? l.map(x => `<div class="leaveitem"><div><b>${esc(x.name)}</b> <span class="muted">${esc(x.team)}</span><div>${esc(x.req_date)} · ${esc(x.kind)}</div><div class="muted">${esc(x.reason || "")}</div></div>
+    <div>${x.status === "대기" ? `<button class="sm ok" onclick="decide(${x.id},true)">승인</button> <button class="sm no" onclick="decide(${x.id},false)">반려</button>` : pill(x.status)}</div></div>`).join("")
+    : `<p class="muted">신청이 없습니다</p>`;
+}
+window.decide = async (id, ok) => { try { await rpc("att_admin_decide", { p_token: token, p_id: id, p_approve: ok }); toast(ok ? "승인했습니다" : "반려했습니다"); loadAdmin(); } catch (e) { toast(e.message); } };
+
+window.openFix = id => {
+  fixTarget = DAY.find(r => r.id === id); $("fxTitle").textContent = `${fixTarget.name} · ${$("aDate").value} 기록 수정`;
+  $("fxIn").value = fixTarget.check_in || ""; $("fxOut").value = fixTarget.check_out || ""; $("fxSt").value = fixTarget.status || "정상"; $("fxNote").value = "";
+  $("fixModal").classList.remove("hidden");
+};
+$("fxClose").onclick = () => $("fixModal").classList.add("hidden");
+$("fxSave").onclick = async () => {
+  try { await rpc("att_admin_fix", { p_token: token, p_staff: fixTarget.id, p_date: $("aDate").value, p_in: $("fxIn").value, p_out: $("fxOut").value, p_status: $("fxSt").value, p_note: $("fxNote").value });
+    $("fixModal").classList.add("hidden"); toast("수정되었습니다"); loadAdmin(); } catch (e) { toast(e.message); }
+};
+$("fxPin").onclick = async () => {
+  if (!confirm(`${fixTarget.name}님의 비밀번호를 휴대폰 뒷 4자리로 초기화할까요?`)) return;
+  try { await rpc("att_admin_reset_pin", { p_token: token, p_staff: fixTarget.id }); toast("초기화했습니다"); } catch (e) { toast(e.message); }
+};
+
+$("setHere").onclick = async () => {
+  if (!confirm("지금 서 있는 위치를 지점 출근 기준점으로 저장할까요? (사무실 안에서 눌러주세요)")) return;
+  try { toast("위치 확인 중…"); const c = await getPos();
+    await rpc("att_admin_settings", { p_token: token, p_lat: c.latitude, p_lng: c.longitude, p_radius: +$("radius").value || null });
+    toast(`저장 완료 (정확도 ±${Math.round(c.accuracy)}m)`); loadAdmin(); } catch (e) { toast(e.message); }
+};
+$("setRadius").onclick = async () => {
+  try { await rpc("att_admin_settings", { p_token: token, p_lat: null, p_lng: null, p_radius: +$("radius").value }); toast("반경을 저장했습니다"); } catch (e) { toast(e.message); }
+};
+
+boot();
+</script>
+</body>
+</html>
