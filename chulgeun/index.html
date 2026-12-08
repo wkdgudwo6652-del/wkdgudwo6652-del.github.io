@@ -156,6 +156,34 @@ th,td,.pill,.sm{white-space:nowrap}
 .sp-empty{color:#8a8277;text-align:center;padding:24px 0;font-size:14px}
 .sp-note{color:#8a8277;font-size:11.5px;line-height:1.5;margin-top:8px;padding-top:8px;border-top:1px solid #f2ede4}
 
+/* 오피스 출퇴근 버튼 */
+.mybtns{display:flex;flex-direction:column;align-items:stretch;gap:7px}
+.iobtn{display:flex;gap:6px}.iobtn button{flex:1;padding:8px 14px;border-radius:9px;font-weight:800;font-size:13.5px}
+.oin{background:var(--blue);color:#fff}.oout{background:#334155;color:#fff}.iobtn button:disabled{background:#e5e9ef;color:#a0a8b4}
+/* 내 업무 */
+.wkhead{display:flex;align-items:baseline;gap:10px;margin:2px 2px 12px}.wkhead h2{font-size:22px;letter-spacing:-.4px}
+.wseg{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.wseg button{background:#fff;border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-weight:700;font-size:14px;color:var(--txt)}
+.wseg button em{font-style:normal;margin-left:4px;color:var(--sub)}.wseg button.on{background:#1e3557;color:#fff;border-color:#1e3557}.wseg button.on em{color:#cfe0fb}
+.tadd{display:flex;gap:8px;margin-bottom:6px}.tadd .inp{margin:0}.tadd .btn{margin:0;width:auto;flex:0 0 auto;white-space:nowrap;padding:0 20px;background:#1e3557}
+.ti{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid #f0f2f5}
+.ti .ck2{width:22px;height:22px;border-radius:50%;border:2px solid #c5ccd6;background:#fff;flex:0 0 22px;cursor:pointer;padding:0}
+.ti.dn .ck2{background:#22c55e;border-color:#22c55e;color:#fff;font-size:12px;font-weight:900}
+.ti .tt{flex:1;font-size:15px;min-width:0;word-break:break-all}.ti.dn .tt{color:#9aa3ae;text-decoration:line-through}
+.ti .co{font-size:11px;font-weight:700;color:#b45309;background:#fff7e6;border-radius:6px;padding:2px 6px;white-space:nowrap}
+.ti .st{background:none;font-size:19px;color:#c5ccd6;padding:0 2px}.ti .st.on{color:#f5b301}
+.ti .del{background:none;color:#c5ccd6;font-size:18px;padding:0 4px}.ti .del:hover{color:var(--late)}
+.tdone{margin-top:6px}.tdone summary{cursor:pointer;color:var(--sub);font-weight:600;padding:10px 4px;font-size:14px}
+.rsnap{background:#f7f9fc;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.7;margin-bottom:4px}
+.rsnap b{display:block;margin-top:4px}.rsnap ul{margin:2px 0 4px 18px}
+.rstat{display:flex;gap:12px;align-items:center}.rstat .ic{font-size:26px}.rstat b{font-size:16px}
+.rcom{margin-top:10px;background:#ecfdf3;border-radius:10px;padding:10px 12px;font-size:14px;color:#14532d}
+.sp-f.ib{grid-template-columns:repeat(4,1fr)}.sp-f.ib button{grid-column:auto}
+.ibi{display:flex;gap:10px;align-items:flex-start;padding:12px 4px;border-bottom:1px solid #f0f2f5;cursor:pointer}.ibi:hover{background:#fafbfd}
+.ibi .av{width:34px;height:34px;flex:0 0 34px}.ibi .bd{flex:1;min-width:0}.ibi .pv{color:#4b5563;font-size:13px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ibi .tg{font-size:11.5px;font-weight:700;border-radius:99px;padding:2px 9px;white-space:nowrap}
+.tg.sent{background:#e7f0ff;color:#1f5fcc}.tg.read{background:#e3f6eb;color:#15803d}.tg.none{background:#f1f3f6;color:#8a94a3}.tg.lv{background:#f3eefe;color:#6d28d9}
+
 /* 휴가 */
 .lvcard .lvbig{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}.lvbig span{font-weight:700;font-size:15px;flex:1}
 .lvbig b{font-size:36px;color:#15803d;letter-spacing:-1px}.lvbig em{font-style:normal;font-weight:700;color:#15803d}
@@ -301,7 +329,8 @@ table.rec td{vertical-align:top;padding-top:10px;padding-bottom:10px}table.rec s
         <div class="mycard">
           <div id="myAva"></div>
           <div style="flex:1"><b id="myAvaName" style="font-size:16px"></b><div class="muted" id="myAvaSub"></div></div>
-          <button class="sm g" id="editAva">🎨 꾸미기</button>
+          <div class="mybtns"><button class="sm g" id="editAva">🎨 꾸미기</button>
+            <div class="iobtn"><button id="oIn" class="oin">출근</button><button id="oOut" class="oout">퇴근</button></div></div>
         </div>
       </div>
       <div class="offgrid"><div class="bwrap">
@@ -326,6 +355,40 @@ table.rec td{vertical-align:top;padding-top:10px;padding-bottom:10px}table.rec s
       </div>
       <div class="legend"><span><i class="dot in" style="position:static;display:inline-block"></i>출근</span><span>🚗 외근</span><span>🌴 휴무</span><span>🌙 퇴근</span><span style="opacity:.5">흐림 = 아직 미출근</span></div>
       <div class="floor" id="floor"></div>
+    </div>
+
+    <!-- 내 업무 탭 -->
+    <div id="tab-work" class="hidden">
+      <div class="wkhead"><h2>내 업무</h2><span class="muted" id="wkDate"></span></div>
+      <div class="wseg" id="wSeg"><button data-w="todo" class="on">내가 할 일 <em id="wcTodo">0</em></button><button data-w="rep">오늘 업무 보고 <em id="wcRep">미보고</em></button><button data-w="inbox" id="wInboxBtn" class="hidden">받은 보고 <em id="wcInbox">0</em></button></div>
+      <div id="w-todo" class="card">
+        <div class="tadd"><input id="tIn" class="inp" placeholder="할 일을 적어주세요 (예: 김OO 고객 견적 발송)" maxlength="200"><button class="btn" id="tAdd">추가</button></div>
+        <div id="tList"></div>
+        <details class="tdone" id="tDoneWrap"><summary id="tDoneSum">완료 0건</summary><div id="tDone"></div></details>
+        <p class="muted" style="margin-top:12px;font-size:12.5px">끝낸 일은 ○를 눌러 완료 처리하세요. 못 끝낸 일은 다음 날로 자동 이월됩니다. 퇴근 전 [오늘 업무 보고]로 지점장님께 보고해 주세요.</p>
+      </div>
+      <div id="w-rep" class="hidden">
+        <div class="card" id="repStatus"></div>
+        <div class="card">
+          <h3>📤 오늘 업무 보고</h3>
+          <div class="rsnap" id="repSnap"></div>
+          <label>오늘 한 일 · 성과</label>
+          <textarea id="repSum" class="inp" rows="5" placeholder="예) 신규 상담 3건 / 견적 2건 발송 / 계약 1건 (그랜저 장기렌트 48개월) / 출고 1건"></textarea>
+          <label>내일 할 일 · 건의사항</label>
+          <textarea id="repTom" class="inp" rows="3" placeholder="예) 오전 김OO 고객 미팅, 오후 재견적 / 건의: 리스 프로모션 자료 요청"></textarea>
+          <button class="btn" id="repSend">📤 지점장님께 보고하기</button>
+          <p class="muted" style="margin-top:8px;font-size:12.5px">보고하면 할 일 목록(완료·진행 중)이 함께 첨부됩니다. 보고 후에도 다시 보내면 최신 내용으로 바뀝니다.</p>
+        </div>
+        <div class="card"><h3>지난 보고</h3><div id="repRecent"></div></div>
+      </div>
+      <div id="w-inbox" class="hidden">
+        <div class="card">
+          <div class="row" style="margin-bottom:10px"><h3 style="flex:1;margin:0">📥 받은 업무 보고</h3><input type="date" id="ibDate" class="inp" style="flex:0 0 160px;padding:9px 10px"></div>
+          <div class="sp-f ib" id="ibFilt"><button data-k="all" class="on">전체 <em></em></button><button data-k="sent">보고 <em></em></button><button data-k="none">미보고 <em></em></button><button data-k="unread" class="lt">확인 안 함 <em></em></button></div>
+          <div class="chips" id="ibChips"></div>
+          <div id="ibList"></div>
+        </div>
+      </div>
     </div>
 
     <!-- 캘린더 탭 -->
@@ -463,6 +526,7 @@ table.rec td{vertical-align:top;padding-top:10px;padding-bottom:10px}table.rec s
     <div class="sgrp">기본</div>
     <button data-t="home" data-name="출근" class="on"><span class="ic">⏰</span>출근</button>
     <button data-t="office" data-name="오피스"><span class="ic">🏢</span>오피스</button>
+    <button data-t="work" data-name="내 업무"><span class="ic">✅</span>내 업무</button>
     <button data-t="cal" data-name="캘린더"><span class="ic">📆</span>캘린더</button>
     <button data-t="history" data-name="출근 기록"><span class="ic">📋</span>출근 기록</button>
     <button data-t="leave" data-name="외근·휴무 신청"><span class="ic">📝</span>외근·휴무 신청</button>
@@ -504,6 +568,19 @@ table.rec td{vertical-align:top;padding-top:10px;padding-bottom:10px}table.rec s
     <button class="btn" id="evSave">저장</button>
     <button class="btn gray" id="evDel" style="color:var(--late)">삭제</button>
     <button class="btn gray" id="evClose">닫기</button>
+  </div>
+</section>
+
+<!-- 업무 보고 보기 -->
+<section id="repModal" class="modal hidden">
+  <div class="sheet" style="max-height:90vh;overflow:auto">
+    <h3 style="font-size:18px" id="rmT"></h3>
+    <p class="muted" id="rmSub"></p>
+    <div id="rmBody"></div>
+    <label>코멘트 (선택)</label>
+    <textarea id="rmCom" class="inp" rows="2" placeholder="예) 수고했어요! 내일 미팅 결과 공유 부탁"></textarea>
+    <button class="btn" id="rmOk">✅ 확인 완료</button>
+    <button class="btn gray" id="rmClose">닫기</button>
   </div>
 </section>
 
@@ -633,6 +710,7 @@ async function loadMe() {
   }
   $("cStatus").innerHTML = st;
   rpc("att_net_status", { p_token: token }).then(n => { if (n.office && ["in", "back"].includes($("inBtn").dataset.mode)) $("gpsInfo").textContent = "🏢 사무실 네트워크 연결됨 · 위치 권한 없이 바로 출근돼요"; }).catch(() => {});
+  syncIO(); if (ME.role !== "staff") $("wInboxBtn").classList.remove("hidden");
   const m = d.month; $("mDays").textContent = m.days; $("mLate").textContent = m.late;
   $("mLeave").textContent = fmtD(ME.leave_balance); $("lvBal").textContent = fmtD(ME.leave_balance); renderCost();
   $("lvLog").innerHTML = (d.leave_log || []).length ? d.leave_log.map(g => `<div class="lvrow"><span><span class="muted">${g.at}</span> ${esc(g.reason || "")}</span><span class="d ${g.delta > 0 ? "p" : "n"}">${g.delta > 0 ? "+" : ""}${fmtD(g.delta)}일 → ${fmtD(g.balance_after)}일</span></div>`).join("") : '<p class="muted">내역이 없습니다</p>';
@@ -665,19 +743,27 @@ $("inBtn").onclick = async () => {
       const r = await rpc("att_check_out", { p_token: token, p_lat: c?.latitude ?? null, p_lng: c?.longitude ?? null, p_acc: c?.accuracy ?? null });
       toast(`${r.time} 퇴근 완료. 수고하셨습니다!`); $("gpsInfo").textContent = "";
     }
-  } catch (e) { $("gpsInfo").textContent = e.message; }
+  } catch (e) { $("gpsInfo").textContent = e.message; if (!$("tab-office").classList.contains("hidden")) toast(e.message, 4000); }
   await loadMe();
 };
+// 오피스 카드 출근·퇴근 버튼
+function syncIO() {
+  const m = $("inBtn").dataset.mode;
+  $("oIn").disabled = !(m === "in" || m === "back"); $("oIn").textContent = m === "back" ? "다시 출근" : "출근";
+  $("oOut").disabled = m !== "out";
+}
+$("oIn").onclick = () => { if (["in", "back"].includes($("inBtn").dataset.mode)) $("inBtn").click(); };
+$("oOut").onclick = () => { if ($("inBtn").dataset.mode === "out") $("inBtn").click(); };
 
 // ===== 탭 =====
 const sideOpen = o => { $("nav").classList.toggle("open", o); $("sideDim").classList.toggle("on", o); };
 $("menuBtn").onclick = () => sideOpen(true); $("sideDim").onclick = () => sideOpen(false);
 document.querySelectorAll("#nav button").forEach(b => b.onclick = () => {
   document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("on", x === b));
-  ["home", "office", "cal", "history", "leave", "admin", "lv"].forEach(t => $("tab-" + t).classList.toggle("hidden", t !== b.dataset.t));
+  ["home", "office", "work", "cal", "history", "leave", "admin", "lv"].forEach(t => $("tab-" + t).classList.toggle("hidden", t !== b.dataset.t));
   $("pgTitle").textContent = b.dataset.name; sideOpen(false);
   window.scrollTo(0, 0);
-  ({ home: loadMe, office: loadOffice, cal: loadCal, history: loadHistory, leave: async () => { await loadMe(); await loadHistory(); }, admin: loadAdmin, lv: loadLv })[b.dataset.t]().catch(e => toast(e.message));
+  ({ home: loadMe, office: async () => { syncIO(); await loadOffice(); }, work: loadWork, cal: loadCal, history: loadHistory, leave: async () => { await loadMe(); await loadHistory(); }, admin: loadAdmin, lv: loadLv })[b.dataset.t]().catch(e => toast(e.message));
 });
 try { $("sideLogo").src = document.querySelector(".bhead .logo img").src; } catch (e) {}
 
@@ -929,6 +1015,85 @@ function renderStaffPanel() {
 }
 $("spFilt").querySelectorAll("button").forEach(b => b.onclick = () => { spK = b.dataset.k; renderStaffPanel(); });
 $("spTeam").onchange = renderStaffPanel; $("spQ").oninput = renderStaffPanel;
+
+// ===== 내 업무 / 업무 보고 =====
+let WK = null, wView = "todo", IB = null, ibK = "all", ibTeam = "전체", rmCur = null;
+async function loadWork() {
+  WK = await rpc("att_work", { p_token: token });
+  const d = new Date(WK.today + "T00:00:00"); $("wkDate").textContent = `${d.getMonth() + 1}월 ${d.getDate()}일 (${WD[d.getDay()]})`;
+  if (!$("ibDate").value) $("ibDate").value = WK.today;
+  renderWork();
+  if (ME.role !== "staff") loadInbox().catch(() => {});
+}
+function renderWork() {
+  document.querySelectorAll("#wSeg button").forEach(b => b.classList.toggle("on", b.dataset.w === wView));
+  ["todo", "rep", "inbox"].forEach(k => $("w-" + k).classList.toggle("hidden", k !== wView));
+  const open = WK.tasks.filter(t => !t.done), done = WK.tasks.filter(t => t.done);
+  $("wcTodo").textContent = open.length; $("wcRep").textContent = WK.report ? (WK.report.read_time ? "확인됨" : "보고함") : "미보고";
+  const item = t => `<div class="ti ${t.done ? "dn" : ""}"><button class="ck2" onclick="tSet(${t.id},{p_done:${!t.done}})">${t.done ? "✓" : ""}</button>
+    <span class="tt">${esc(t.title)}</span>${!t.done && t.work_date < WK.today ? `<span class="co">이월 ${+t.work_date.slice(5, 7)}/${+t.work_date.slice(8)}</span>` : ""}${t.done && t.done_time ? `<span class="muted" style="font-size:12px">${t.done_time}</span>` : ""}
+    ${t.done ? "" : `<button class="st ${t.star ? "on" : ""}" onclick="tSet(${t.id},{p_star:${!t.star}})">${t.star ? "★" : "☆"}</button>`}<button class="del" onclick="tSet(${t.id},{p_delete:true})">×</button></div>`;
+  $("tList").innerHTML = open.length ? open.map(item).join("") : '<p class="muted" style="padding:16px 4px">할 일이 없어요. 오늘 할 일을 적어보세요 ✍️</p>';
+  $("tDoneSum").textContent = `오늘 완료 ${done.length}건`; $("tDone").innerHTML = done.map(item).join("");
+  // 보고
+  const r = WK.report;
+  $("repStatus").innerHTML = !r ? `<div class="rstat"><span class="ic">📝</span><div><b>아직 오늘 보고를 안 했어요</b><div class="muted">퇴근 전에 오늘 한 일을 적어 보고해 주세요.</div></div></div>`
+    : `<div class="rstat"><span class="ic">${r.read_time ? "✅" : "📤"}</span><div><b>${r.submitted} 보고 완료 · ${r.read_time ? `${esc(r.read_by)}님이 ${r.read_time}에 확인` : "확인 대기 중"}</b><div class="muted">내용을 고쳐서 다시 보내면 최신 내용으로 바뀌고 다시 확인 대기가 돼요.</div></div></div>${r.comment ? `<div class="rcom">💬 ${esc(r.read_by || "")}: ${esc(r.comment)}</div>` : ""}`;
+  if (r && document.activeElement !== $("repSum") && !$("repSum").dataset.touched) { $("repSum").value = r.summary || ""; $("repTom").value = r.tomorrow || ""; }
+  $("repSend").textContent = r ? "📤 수정해서 다시 보고하기" : "📤 지점장님께 보고하기";
+  $("repSnap").innerHTML = `<b>✅ 오늘 완료 ${done.length}건</b>${done.length ? `<ul>${done.map(t => `<li>${esc(t.title)}</li>`).join("")}</ul>` : '<div class="muted">없음</div>'}
+    <b>⏳ 진행 중 ${open.length}건</b>${open.length ? `<ul>${open.map(t => `<li>${esc(t.title)}</li>`).join("")}</ul>` : '<div class="muted">없음</div>'}`;
+  $("repRecent").innerHTML = WK.recent.length ? WK.recent.map(x => `<div class="lvrow"><span>${+x.work_date.slice(5, 7)}/${+x.work_date.slice(8)} · ${x.submitted} 보고${x.comment ? ` · 💬 ${esc(x.comment)}` : ""}</span><span class="tg ${x.is_read ? "read" : "sent"}">${x.is_read ? "확인됨" : "확인 대기"}</span></div>`).join("") : '<p class="muted">지난 보고가 없습니다</p>';
+}
+document.querySelectorAll("#wSeg button").forEach(b => b.onclick = () => { wView = b.dataset.w; renderWork(); if (wView === "inbox") loadInbox().catch(e => toast(e.message)); });
+async function tAddGo() {
+  const v = $("tIn").value.trim(); if (!v) return;
+  try { await rpc("att_task_add", { p_token: token, p_title: v }); $("tIn").value = ""; await loadWork(); $("tIn").focus(); } catch (e) { toast(e.message); }
+}
+$("tAdd").onclick = tAddGo; $("tIn").onkeydown = e => { if (e.key === "Enter" && !e.isComposing) tAddGo(); };
+window.tSet = async (id, o) => {
+  try { await rpc("att_task_set", Object.assign({ p_token: token, p_id: id, p_done: null, p_star: null, p_delete: null }, o)); await loadWork(); } catch (e) { toast(e.message); }
+};
+["repSum", "repTom"].forEach(i => $(i).oninput = () => $("repSum").dataset.touched = "1");
+$("repSend").onclick = async () => {
+  try { await rpc("att_report_submit", { p_token: token, p_summary: $("repSum").value, p_tomorrow: $("repTom").value });
+    delete $("repSum").dataset.touched; toast("보고했어요! 수고하셨습니다 🙌"); await loadWork(); } catch (e) { toast(e.message); }
+};
+async function loadInbox() {
+  IB = await rpc("att_reports", { p_token: token, p_date: $("ibDate").value || WK.today });
+  const unread = IB.filter(x => x.id && !x.read_time).length; $("wcInbox").textContent = unread ? `${unread} 새 보고` : IB.filter(x => x.id).length;
+  renderInbox();
+}
+function renderInbox() {
+  const g = x => x.id ? "sent" : "none";
+  chips($("ibChips"), IB, ibTeam, t => { ibTeam = t; renderInbox(); });
+  const base = IB.filter(x => ibTeam === "전체" || x.team === ibTeam);
+  const cnt = { all: base.length, sent: base.filter(x => x.id).length, none: base.filter(x => !x.id).length, unread: base.filter(x => x.id && !x.read_time).length };
+  $("ibFilt").querySelectorAll("button").forEach(b => { b.querySelector("em").textContent = cnt[b.dataset.k]; b.classList.toggle("on", b.dataset.k === ibK); });
+  const rows = base.filter(x => ibK === "all" || (ibK === "unread" ? x.id && !x.read_time : g(x) === ibK))
+    .sort((a, b) => (!!b.id - !!a.id) || (!!a.read_time - !!b.read_time) || (b.submitted || "").localeCompare(a.submitted || "") || a.sort - b.sort);
+  $("ibList").innerHTML = rows.length ? rows.map(x => `<div class="ibi" ${x.id ? `onclick="openRep(${x.id})"` : ""}><span class="av">${avatarSVG(avaOf(x))}</span><div class="bd">
+    <div class="row" style="gap:6px"><b>${esc(x.name)}</b><span class="muted">${esc(x.position)} · ${esc(x.team)}</span><span class="sp"></span>
+    ${x.id ? `<span class="tg ${x.read_time ? "read" : "sent"}">${x.read_time ? "확인함" : `${x.submitted} 보고`}</span>` : x.leave_kind ? `<span class="tg lv">${esc(x.leave_kind)}</span>` : '<span class="tg none">미보고</span>'}</div>
+    ${x.id ? `<div class="pv">✅ ${(x.done_list || []).length}건 완료 · ⏳ ${(x.open_list || []).length}건 진행 중${x.summary ? " · " + esc(x.summary.replace(/\n/g, " ")) : ""}</div>` : ""}</div></div>`).join("") : '<p class="muted" style="padding:20px 4px">해당하는 직원이 없어요</p>';
+}
+$("ibFilt").querySelectorAll("button").forEach(b => b.onclick = () => { ibK = b.dataset.k; renderInbox(); });
+$("ibDate").onchange = () => loadInbox().catch(e => toast(e.message));
+window.openRep = id => {
+  const x = IB.find(r => r.id === id); rmCur = x;
+  $("rmT").textContent = `${x.name} ${x.position} 업무 보고`;
+  $("rmSub").textContent = `${x.team} · ${$("ibDate").value} ${x.submitted} 보고${x.att_status ? " · 출근 " + x.att_status : ""}${x.read_time ? ` · ${x.read_by}님 ${x.read_time} 확인` : ""}`;
+  const li = a => (a || []).length ? `<ul>${a.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : '<div class="muted">없음</div>';
+  $("rmBody").innerHTML = `<div class="rsnap"><b>📝 오늘 한 일 · 성과</b><div style="white-space:pre-wrap">${esc(x.summary || "(작성 안 함)")}</div>
+    <b>✅ 완료 ${(x.done_list || []).length}건</b>${li(x.done_list)}<b>⏳ 진행 중 ${(x.open_list || []).length}건</b>${li(x.open_list)}
+    <b>📅 내일 할 일 · 건의</b><div style="white-space:pre-wrap">${esc(x.tomorrow || "(작성 안 함)")}</div></div>`;
+  $("rmCom").value = x.comment || ""; $("rmOk").textContent = x.read_time ? "💬 코멘트 저장" : "✅ 확인 완료";
+  $("repModal").classList.remove("hidden");
+};
+$("rmClose").onclick = () => $("repModal").classList.add("hidden");
+$("rmOk").onclick = async () => {
+  try { await rpc("att_report_read", { p_token: token, p_id: rmCur.id, p_comment: $("rmCom").value }); $("repModal").classList.add("hidden"); toast("확인 처리했어요"); loadInbox(); } catch (e) { toast(e.message); }
+};
 
 // ===== 휴가 =====
 const fmtD = n => n == null ? "-" : String(+(+n).toFixed(1));
