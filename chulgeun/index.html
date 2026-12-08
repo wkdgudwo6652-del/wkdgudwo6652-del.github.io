@@ -127,7 +127,7 @@ nav button.on{color:var(--blue)}
 /* ===== 빌딩 ===== */
 .bwrap{background:linear-gradient(180deg,#faf7f1,#f1ebe1);border-radius:18px;padding:14px 10px 10px;margin-bottom:14px;position:relative}
 .bhead{display:flex;justify-content:space-between;align-items:center;padding:0 6px 6px}
-.bhead .logo{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.5px;font-size:16px}
+.bhead .logo{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:1px;font-size:17px;color:#1b1b1b}
 .bhead .logo i{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:7px;background:#1b1b1b;color:#fff;font-style:normal;font-size:13px}
 .mybtn{background:linear-gradient(180deg,#c9a66b,#a8834a);color:#fff;border-radius:99px;padding:8px 14px;font-weight:800;font-size:13px;box-shadow:0 2px 0 #8a6a36}
 #bld{width:100%;height:auto;display:block}
@@ -207,7 +207,7 @@ nav button.on{color:var(--blue)}
         </div>
       </div>
       <div class="bwrap">
-        <div class="bhead"><div class="logo"><i>F</i>FIRST OFFICE</div><button class="mybtn" id="toMe">📍 내 자리로</button></div>
+        <div class="bhead"><div class="logo"><svg viewBox="0 0 32 32" width="30" height="30"><rect width="32" height="32" rx="7" fill="#111"/><path d="M9 7h4.2v18H9z" fill="#fff"/><path d="M13.4 16.2 22.6 7h-5.6l-7 8.4z M13.6 15.6 23.4 25.2c-3.6.2-6.4-1.2-8.3-3.6L12 18z" fill="#fff"/></svg>KS OFFICE</div><button class="mybtn" id="toMe">📍 내 자리로</button></div>
         <div class="arrive" id="arrive"></div>
         <svg id="bld" viewBox="0 0 960 745" xmlns="http://www.w3.org/2000/svg"></svg>
         <div class="bfoot">층을 눌러 자세히 보기 · <a id="playMe">▶ 출근 모션 미리보기</a></div>
@@ -777,7 +777,7 @@ function drawBuilding() {
   const ty = yb(TOPF) - B.H;
   o += `<polygon points="${x0},${ty} ${x1},${ty} ${x1 + dx},${ty + dy} ${x0 + dx},${ty + dy}" fill="#dccfba"/><rect x="${x0}" y="${ty}" width="${x1 - x0}" height="6" fill="#2a2522"/>`;
   for (let k = 0; k < 5; k++) o += `<rect x="${x0 + dx + 30 + k * 80}" y="${ty + dy + 2}" width="50" height="7" fill="#6b8f4e"/>`;
-  o += `<polygon points="${x1 - 40},${ty + dy + 8} ${x1 + 60},${ty + dy + 8} ${x1 + 60},${ty + dy - 34} ${x1 - 40},${ty + dy - 34}" fill="#232323"/><text x="${x1 + 10}" y="${ty + dy - 6}" font-size="16" font-weight="900" fill="#fff" text-anchor="middle">FIRST</text>`;
+  o += `<polygon points="${x1 - 40},${ty + dy + 8} ${x1 + 60},${ty + dy + 8} ${x1 + 60},${ty + dy - 34} ${x1 - 40},${ty + dy - 34}" fill="#232323"/><g transform="translate(${x1 - 2},${ty + dy - 33}) scale(1.25)"><path d="M9 7h4.2v18H9z" fill="#fff"/><path d="M13.4 16.2 22.6 7h-5.6l-7 8.4z M13.6 15.6 23.4 25.2c-3.6.2-6.4-1.2-8.3-3.6L12 18z" fill="#fff"/></g>`;
   o += `<g id="walker"></g>`;
   $("bld").innerHTML = o;
 }
