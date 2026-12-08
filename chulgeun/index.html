@@ -209,7 +209,7 @@ nav button.on{color:var(--blue)}
       <div class="bwrap">
         <div class="bhead"><div class="logo"><i>F</i>FIRST OFFICE</div><button class="mybtn" id="toMe">📍 내 자리로</button></div>
         <div class="arrive" id="arrive"></div>
-        <svg id="bld" viewBox="0 0 960 640" xmlns="http://www.w3.org/2000/svg"></svg>
+        <svg id="bld" viewBox="0 0 960 745" xmlns="http://www.w3.org/2000/svg"></svg>
         <div class="bfoot">층을 눌러 자세히 보기 · <a id="playMe">▶ 출근 모션 미리보기</a></div>
       </div>
       <div class="office-top">
@@ -696,29 +696,31 @@ window.removeIp = async ip => {
 };
 
 // ===== 빌딩 단면 + 출근 모션 =====
-const TEAM_A = ["장형재팀", "정지명팀", "이장현팀", "박상훈팀", "노희명팀"];
-const FLOORS = { 5: { label: "5F", name: "지점장실 · GM" }, 4: { label: "4F", name: "팀장" }, 3: { label: "3F", name: "영업 A" }, 2: { label: "2F", name: "영업 B" }, 1: { label: "1F", name: "로비 · 지원팀" } };
+const FLOORS = { 6: { label: "6F", name: "지점장실" }, 5: { label: "5F", name: "부지점장실" }, 4: { label: "4F", name: "팀장" }, 3: { label: "3F", name: "MP · SCM" }, 2: { label: "2F", name: "CM" }, 1: { label: "1F", name: "내근직" } };
+const TOPF = 6;
 function floorOf(p) {
-  if (p.position === "BM" || p.position === "GM") return 5;
+  if (p.position === "BM") return 6;
+  if (p.position === "GM") return 5;
   if (p.position === "TL") return 4;
-  if (p.team.startsWith("지원")) return 1;
-  return TEAM_A.includes(p.team) ? 3 : 2;
+  if (p.position === "MP" || p.position === "SCM") return 3;
+  if (p.position === "CM") return 2;
+  return 1;
 }
 let floorSel = 0, seenIn = null, animBusy = false;
-const B = { x0: 205, x1: 805, dx: 92, dy: -58, H: 84, base: 588, step: 98 };
+const B = { x0: 205, x1: 805, dx: 92, dy: -58, H: 78, base: 690, step: 92 };
 const yb = f => B.base - (f - 1) * B.step;
 const lerp = (a, b, t) => a + (b - a) * t;
 function deskPos(f) {
   const ms = OFFICE.staff.filter(p => floorOf(p) === f).sort((a, b) => (a.team > b.team ? 1 : a.team < b.team ? -1 : a.sort - b.sort));
-  const rows = ms.length > 12 ? 2 : 1, per = Math.ceil(ms.length / rows);
-  const left = B.x0 + (f === 1 ? 300 : 80), size = rows === 2 ? 18 : 26;
+  const rows = ms.length > 36 ? 3 : ms.length > 12 ? 2 : 1, per = Math.ceil(ms.length / rows);
+  const left = B.x0 + (f === 1 ? 300 : 80), size = rows === 3 ? 16 : rows === 2 ? 18 : 26;
   const pos = {};
   ms.forEach((p, i) => {
     const r = Math.floor(i / per), c = i % per;
-    const t = rows === 2 ? [0.32, 0.72][r] : 0.5;
-    const right = B.x1 - 34 - B.dx * 0.72;
-    const span = Math.min(right - left, per * (rows === 2 ? 24 : 54));
-    const x = left + (per === 1 ? 0 : (c / (per - 1)) * span) + B.dx * t;
+    const t = rows === 3 ? [0.2, 0.5, 0.8][r] : rows === 2 ? [0.32, 0.72][r] : 0.5;
+    const right = B.x1 - 34 - B.dx * (rows === 3 ? 0.8 : 0.72);
+    const span = Math.min(right - left, per * (rows === 1 ? 54 : 24));
+    const x = (per === 1 ? (left + right) / 2 : left + (c / (per - 1)) * span) + B.dx * t;
     const y = yb(f) + B.dy * t;
     pos[p.id] = { x, y, s: size, r, f };
   });
@@ -735,7 +737,7 @@ function drawBuilding() {
   // 지면
   o += `<polygon points="${x0 - 70},${B.base + 26} ${x1 + 40},${B.base + 26} ${x1 + dx + 90},${B.base + dy - 4} ${x0 + dx - 40},${B.base + dy - 4}" fill="#e6dccb"/>`;
   o += `<rect x="${x0 - 40}" y="${B.base + 14}" width="110" height="8" fill="#6b8f4e"/><rect x="${x0 + 180}" y="${B.base + 14}" width="120" height="8" fill="#6b8f4e"/><rect x="${x1 + 20}" y="${B.base}" width="46" height="7" fill="#6b8f4e"/>`;
-  for (let f = 1; f <= 5; f++) {
+  for (let f = 1; f <= TOPF; f++) {
     const y = yb(f), top = y - H;
     const { ms, pos } = deskPos(f);
     o += `<g class="fl" data-f="${f}">`;
@@ -772,7 +774,7 @@ function drawBuilding() {
     o += `</g>`;
   }
   // 옥상
-  const ty = yb(5) - B.H;
+  const ty = yb(TOPF) - B.H;
   o += `<polygon points="${x0},${ty} ${x1},${ty} ${x1 + dx},${ty + dy} ${x0 + dx},${ty + dy}" fill="#dccfba"/><rect x="${x0}" y="${ty}" width="${x1 - x0}" height="6" fill="#2a2522"/>`;
   for (let k = 0; k < 5; k++) o += `<rect x="${x0 + dx + 30 + k * 80}" y="${ty + dy + 2}" width="50" height="7" fill="#6b8f4e"/>`;
   o += `<polygon points="${x1 - 40},${ty + dy + 8} ${x1 + 60},${ty + dy + 8} ${x1 + 60},${ty + dy - 34} ${x1 - 40},${ty + dy - 34}" fill="#232323"/><text x="${x1 + 10}" y="${ty + dy - 6}" font-size="16" font-weight="900" fill="#fff" text-anchor="middle">FIRST</text>`;
