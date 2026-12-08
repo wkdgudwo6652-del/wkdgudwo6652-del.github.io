@@ -462,11 +462,11 @@ async function loadMe() {
     btn.className = "big outb"; btn.textContent = "퇴근하기"; btn.disabled = false; btn.dataset.mode = "out";
     st = `${rec.check_in.slice(11, 16)} 출근 ${pill(rec.status)}`;
   } else {
-    btn.className = "big done"; btn.textContent = "오늘 근무 완료"; btn.disabled = true; btn.dataset.mode = "";
-    st = `${rec.check_in.slice(11, 16)} 출근 ${pill(rec.status)} · ${rec.check_out.slice(11, 16)} 퇴근`;
+    btn.className = "big in"; btn.textContent = "다시 출근하기"; btn.disabled = false; btn.dataset.mode = "back";
+    st = `${rec.check_in.slice(11, 16)} 출근 ${pill(rec.status)} · ${rec.check_out.slice(11, 16)} 퇴근<div class="muted" style="font-size:12px;margin-top:4px">실수로 퇴근했거나 다시 들어왔다면 [다시 출근하기]를 누르세요 (첫 출근 시간은 그대로 유지)</div>`;
   }
   $("cStatus").innerHTML = st;
-  rpc("att_net_status", { p_token: token }).then(n => { if (n.office && $("inBtn").dataset.mode === "in") $("gpsInfo").textContent = "🏢 사무실 네트워크 연결됨 · 위치 권한 없이 바로 출근돼요"; }).catch(() => {});
+  rpc("att_net_status", { p_token: token }).then(n => { if (n.office && ["in", "back"].includes($("inBtn").dataset.mode)) $("gpsInfo").textContent = "🏢 사무실 네트워크 연결됨 · 위치 권한 없이 바로 출근돼요"; }).catch(() => {});
   const m = d.month; $("mDays").textContent = m.days; $("mLate").textContent = m.late;
   $("mRate").textContent = m.days ? Math.round((m.days - m.late) / m.days * 100) + "%" : "-";
 }
@@ -475,6 +475,7 @@ setInterval(() => { const n = kst(); $("cTime").textContent = `${pad(n.getHours(
 
 $("inBtn").onclick = async () => {
   const mode = $("inBtn").dataset.mode; if (!mode) return;
+  if (mode === "back" && !confirm("퇴근을 취소하고 다시 근무 중으로 바꿀까요?\n(오늘 첫 출근 시간은 그대로 유지됩니다)")) return;
   if (mode === "out") {
     const n = kst(); const [eh, em] = SET.end_time.split(":").map(Number);
     if (n.getHours() * 60 + n.getMinutes() < eh * 60 + em && !confirm(`퇴근 시간(${SET.end_time.slice(0, 5)}) 전입니다. 퇴근 처리할까요?`)) return;
@@ -484,12 +485,12 @@ $("inBtn").onclick = async () => {
   try { onNet = (await rpc("att_net_status", { p_token: token })).office; } catch (e) {}
   if (!onNet) {
     $("gpsInfo").textContent = "📍 위치 확인 중…";
-    try { c = await getPos(); } catch (e) { if (mode === "in") $("gpsInfo").textContent = e.message; }
+    try { c = await getPos(); } catch (e) { if (mode !== "out") $("gpsInfo").textContent = e.message; }
   } else { $("gpsInfo").textContent = "🏢 사무실 네트워크 확인 중…"; }
   try {
-    if (mode === "in") {
+    if (mode === "in" || mode === "back") {
       const r = await rpc("att_check_in", { p_token: token, p_lat: c?.latitude ?? null, p_lng: c?.longitude ?? null, p_acc: c?.accuracy ?? null });
-      toast(r.status === "지각" ? `${r.time} 출근 · 지각 처리되었습니다` : `${r.time} 출근 완료! 오늘도 파이팅 🔥`);
+      if (r.resumed) toast(`퇴근 취소 · 다시 근무 중이에요 (첫 출근 ${r.first_in})`); else toast(r.status === "지각" ? `${r.time} 출근 · 지각 처리되었습니다` : `${r.time} 출근 완료! 오늘도 파이팅 🔥`);
       setTimeout(() => goOfficeAndPlay(), 700);
       $("gpsInfo").textContent = r.method === "IP" ? "🏢 사무실 네트워크로 인증됨" : r.dist != null ? `📍 지점과 거리 ${r.dist}m` : "";
     } else {
