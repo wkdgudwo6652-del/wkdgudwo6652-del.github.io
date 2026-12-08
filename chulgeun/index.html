@@ -5,8 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f2a4a">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="퍼스트 출근">
-<title>퍼스트지점 출근</title>
+<meta name="apple-mobile-web-app-title" content="KS FIRST">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>KS FIRST OFFICE</title>
 <style>
 :root{--navy:#0f2a4a;--blue:#1f6feb;--bg:#f3f5f8;--card:#fff;--line:#e3e7ee;--txt:#1b2430;--sub:#6b7686;
 --ok:#12a150;--late:#e5484d;--warn:#f59f00;--out:#7c5cff}
@@ -184,6 +186,19 @@ th,td,.pill,.sm{white-space:nowrap}
 .ibi .tg{font-size:11.5px;font-weight:700;border-radius:99px;padding:2px 9px;white-space:nowrap}
 .tg.sent{background:#e7f0ff;color:#1f5fcc}.tg.read{background:#e3f6eb;color:#15803d}.tg.none{background:#f1f3f6;color:#8a94a3}.tg.lv{background:#f3eefe;color:#6d28d9}
 
+/* 알림 */
+.hright{display:flex;align-items:center;gap:12px}.bellw{position:relative}
+.bell{background:#f2f4f7;border-radius:50%;width:38px;height:38px;font-size:18px;position:relative;line-height:38px;padding:0}
+.bell i{position:absolute;top:-3px;right:-3px;background:#e5484d;color:#fff;font-style:normal;font-size:11px;font-weight:800;min-width:18px;height:18px;line-height:18px;border-radius:99px;padding:0 5px}
+.npanel{position:absolute;right:-60px;top:46px;width:min(360px,92vw);background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 40px rgba(15,23,42,.18);z-index:50;max-height:70vh;overflow:auto}
+.nph{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff}
+.nph .sm{background:#e7f0ff;color:#1f5fcc}.nph .sm.on{background:#e3f6eb;color:#15803d}
+.ni{padding:11px 14px;border-bottom:1px solid #f2f4f7;cursor:pointer;font-size:13.5px}.ni:hover{background:#fafbfd}.ni.new{background:#f5f9ff}
+.ni b{display:block;font-size:14px;margin-bottom:2px}.ni span{color:var(--sub);font-size:11.5px}
+.pushban{display:flex;align-items:center;gap:10px;background:#eef5ff;border:1px solid #cfe0fb;border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:13.5px;line-height:1.5}
+.pushban div{flex:1}.pushban .sm{background:var(--blue);color:#fff}.pushban .x{background:none;font-size:18px;color:#8a94a3}
+.iosg{margin:10px 0 10px 20px;line-height:2;font-size:14.5px}
+
 /* 업무 요청 */
 .newreq{background:#1e3557;color:#fff;border-radius:10px;padding:9px 14px;font-weight:700;font-size:14px}
 .ti .tb{flex:1;min-width:0}.ti .tb small{display:block;color:var(--sub);font-size:12px;margin-top:2px;white-space:pre-wrap}
@@ -286,7 +301,7 @@ table.rec td{vertical-align:top;padding-top:10px;padding-bottom:10px}table.rec s
 <!-- 로그인 -->
 <section id="login" class="hidden">
   <div class="box">
-    <h1>퍼스트지점 출근</h1>
+    <h1>KS FIRST OFFICE</h1>
     <p>KS오토플랜 퍼스트지점 임직원 전용</p>
     <label>휴대폰 번호</label>
     <input id="lPhone" class="inp" inputmode="numeric" placeholder="01012345678" autocomplete="username">
@@ -315,7 +330,9 @@ table.rec td{vertical-align:top;padding-top:10px;padding-bottom:10px}table.rec s
 <section id="app" class="hidden">
   <header>
     <div class="brand"><button class="menuBtn" id="menuBtn" aria-label="메뉴">☰</button><span id="pgTitle">오피스</span></div>
-    <div class="who"><span id="whoName"></span><br><a href="#" id="logout">로그아웃</a></div>
+    <div class="hright"><div class="bellw"><button class="bell" id="bellBtn" aria-label="알림">🔔<i id="bellN" class="hidden">0</i></button>
+      <div class="npanel hidden" id="nPanel"><div class="nph"><b>알림</b><button class="sm" id="pushBtn">📲 휴대폰 알림 켜기</button></div><div id="nList"></div></div></div>
+    <div class="who"><span id="whoName"></span><br><a href="#" id="logout">로그아웃</a></div></div>
   </header>
   <main>
     <!-- 출근 탭 -->
@@ -341,6 +358,7 @@ table.rec td{vertical-align:top;padding-top:10px;padding-bottom:10px}table.rec s
 
     <!-- 오피스 탭 -->
     <div id="tab-office">
+      <div class="pushban hidden" id="pushBan">📲 <div><b>휴대폰 알림을 켜주세요</b><br>휴가 승인·반려, 업무 요청, 출근 체크 알림을 받을 수 있어요.</div><button class="sm" id="pushBanOn">켜기</button><button class="x" id="pushBanX">×</button></div>
       <div class="card">
         <div class="mycard">
           <div id="myAva"></div>
@@ -350,7 +368,7 @@ table.rec td{vertical-align:top;padding-top:10px;padding-bottom:10px}table.rec s
         </div>
       </div>
       <div class="offgrid"><div class="bwrap">
-        <div class="bhead"><div class="logo"><img src="data:image/jpeg;base64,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" width="30" height="30" style="border-radius:7px;display:block" alt="KS">KS OFFICE</div><button class="mybtn" id="toMe">📍 내 자리로</button></div>
+        <div class="bhead"><div class="logo"><img src="data:image/jpeg;base64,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" width="30" height="30" style="border-radius:7px;display:block" alt="KS">KS FIRST OFFICE</div><button class="mybtn" id="toMe">📍 내 자리로</button></div>
         <div class="arrive" id="arrive"></div>
         <svg id="bld" viewBox="0 0 960 745" xmlns="http://www.w3.org/2000/svg"></svg>
         <div class="bfoot">층을 눌러 자세히 보기 · <a id="playMe">▶ 출근 모션 미리보기</a></div>
@@ -539,7 +557,7 @@ table.rec td{vertical-align:top;padding-top:10px;padding-bottom:10px}table.rec s
   </main>
   <div class="sideDim" id="sideDim"></div>
   <aside id="nav" class="side">
-    <div class="sbrand"><img id="sideLogo" alt="KS"><div><b>KS OFFICE</b><small>KS오토플랜 퍼스트지점</small></div></div>
+    <div class="sbrand"><img id="sideLogo" alt="KS"><div><b>KS FIRST OFFICE</b><small>KS오토플랜 퍼스트지점</small></div></div>
     <div class="sgrp">기본</div>
     <button data-t="office" data-name="오피스" class="on"><span class="ic">🏢</span>오피스</button>
     <button data-t="work" data-name="내 업무"><span class="ic">✅</span>내 업무</button>
@@ -584,6 +602,16 @@ table.rec td{vertical-align:top;padding-top:10px;padding-bottom:10px}table.rec s
     <button class="btn" id="evSave">저장</button>
     <button class="btn gray" id="evDel" style="color:var(--late)">삭제</button>
     <button class="btn gray" id="evClose">닫기</button>
+  </div>
+</section>
+
+<!-- 아이폰 알림 안내 -->
+<section id="iosModal" class="modal hidden">
+  <div class="sheet">
+    <h3 style="font-size:18px">📲 아이폰 알림 켜는 법</h3>
+    <ol class="iosg"><li>사파리 아래 <b>공유 버튼(⬆️)</b>을 누르세요</li><li><b>홈 화면에 추가</b>를 누르세요</li><li>홈 화면에 생긴 <b>KS FIRST</b> 아이콘으로 앱을 여세요</li><li>오른쪽 위 🔔 → <b>휴대폰 알림 켜기</b>를 누르고 <b>허용</b></li></ol>
+    <p class="muted">아이폰은 홈 화면에 추가한 앱에서만 알림을 받을 수 있어요 (iOS 16.4 이상). 카톡 안에서 열었다면 먼저 사파리로 열어주세요.</p>
+    <button class="btn" id="iosClose">확인</button>
   </div>
 </section>
 
@@ -725,6 +753,9 @@ async function boot() {
   const n = kst();
   $("hMonth").value = ym(n); $("aMonth").value = ym(n); $("aDate").value = ymd(n); $("rDate").value = ymd(n);
   syncIO(); loadOffice().catch(e => toast(e.message));
+  loadNotis().catch(() => {});
+  try { if (pushOK()) navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {}
+  const qt = new URLSearchParams(location.search).get("tab"); if (qt && qt !== "office") setTimeout(() => openTab(qt), 300);
 }
 async function loadMe() {
   const d = await rpc("att_me", { p_token: token });
@@ -1132,6 +1163,56 @@ $("rmClose").onclick = () => $("repModal").classList.add("hidden");
 $("rmOk").onclick = async () => {
   try { await rpc("att_report_read", { p_token: token, p_id: rmCur.id, p_comment: $("rmCom").value }); $("repModal").classList.add("hidden"); toast("확인 처리했어요"); loadInbox(); } catch (e) { toast(e.message); }
 };
+
+// ===== 알림 =====
+let NOTI = null;
+const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent), isStandalone = window.navigator.standalone || matchMedia("(display-mode: standalone)").matches;
+const pushOK = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+async function loadNotis() {
+  if (!token) return; NOTI = await rpc("att_notis", { p_token: token });
+  $("bellN").textContent = NOTI.unread > 99 ? "99+" : NOTI.unread; $("bellN").classList.toggle("hidden", !NOTI.unread);
+  if (!$("nPanel").classList.contains("hidden")) renderNotis();
+  let subd = false;
+  try { if (pushOK()) { const reg = await navigator.serviceWorker.getRegistration(); subd = !!(reg && await reg.pushManager.getSubscription()); } } catch (e) {}
+  $("pushBtn").textContent = subd ? "✅ 이 기기 알림 켜짐" : "📲 휴대폰 알림 켜기"; $("pushBtn").classList.toggle("on", subd);
+  let dis = false; try { dis = localStorage.getItem("att_pushban") === "x"; } catch (e) {}
+  $("pushBan").classList.toggle("hidden", subd || dis || (pushOK() && Notification.permission === "denied"));
+}
+function renderNotis() {
+  $("nList").innerHTML = NOTI.items.length ? NOTI.items.map(n => `<div class="ni ${n.is_read ? "" : "new"}" onclick="goNoti('${n.tab || ""}')"><b>${esc(n.title)}</b>${esc(n.body || "")}<br><span>${n.at}</span></div>`).join("") : '<p class="muted" style="padding:20px 14px">아직 알림이 없어요</p>';
+}
+window.goNoti = tab => { $("nPanel").classList.add("hidden"); openTab(tab); };
+function openTab(tab) {
+  const sub = tab === "approve" ? "leaves" : null; if (sub) tab = "admin";
+  const b = document.querySelector(`#nav button[data-t="${tab}"]:not(.hidden)`); if (b) b.click();
+  if (sub) setTimeout(() => { const x = document.querySelector(`#aSeg button[data-v="${sub}"]`); if (x) x.click(); }, 200);
+}
+$("bellBtn").onclick = async e => {
+  e.stopPropagation(); const p = $("nPanel"); p.classList.toggle("hidden");
+  if (!p.classList.contains("hidden")) { await loadNotis(); renderNotis(); if (NOTI.unread) { rpc("att_notis_read", { p_token: token }).then(() => { $("bellN").classList.add("hidden"); }); } }
+};
+document.addEventListener("click", e => { if (!e.target.closest(".bellw")) $("nPanel").classList.add("hidden"); });
+const b64u = s => { const p = "=".repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+async function enablePush() {
+  if (isIOS && !isStandalone) { $("iosModal").classList.remove("hidden"); return; }
+  if (!pushOK()) { toast("이 브라우저는 알림을 지원하지 않아요. 크롬이나 사파리(홈 화면 앱)로 열어주세요", 4500); return; }
+  try {
+    const reg = await navigator.serviceWorker.register("sw.js"); await navigator.serviceWorker.ready;
+    const perm = await Notification.requestPermission();
+    if (perm !== "granted") { toast("알림이 차단돼 있어요. 브라우저 설정 → 사이트 설정에서 알림을 허용해 주세요", 5000); return; }
+    if (!NOTI) await loadNotis();
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(NOTI.vapid) });
+    const j = sub.toJSON();
+    await rpc("att_push_sub", { p_token: token, p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_ua: navigator.userAgent });
+    toast("이 기기에서 알림을 받아요 🔔"); loadNotis();
+  } catch (e) { toast("알림 설정 실패: " + e.message, 5000); }
+}
+$("pushBtn").onclick = e => { e.stopPropagation(); if ($("pushBtn").classList.contains("on")) toast("이미 이 기기에서 알림을 받고 있어요"); else enablePush(); };
+$("pushBanOn").onclick = enablePush;
+$("pushBanX").onclick = () => { try { localStorage.setItem("att_pushban", "x"); } catch (e) {} $("pushBan").classList.add("hidden"); };
+$("iosClose").onclick = () => $("iosModal").classList.add("hidden");
+setInterval(() => { if (!document.hidden) loadNotis().catch(() => {}); }, 60000);
 
 // ===== 업무 요청 =====
 let rqMode = "all", rqTeamSel = new Set(), rqPickSel = new Set(), RQSTAFF = [];
