@@ -122,7 +122,22 @@ nav button.on{color:var(--blue)}
 .sw{width:38px}
 .bubble{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:#fff;border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:12px 16px;display:flex;gap:12px;align-items:center;z-index:12;min-width:220px}
 .bubble svg{width:52px;height:52px;image-rendering:pixelated}
-@media(max-width:560px){.floor{grid-template-columns:1fr;padding:8px}.desk .ava{width:40px;height:40px}}
+@media(max-width:560px){.arrive{font-size:12px;padding:6px 12px}.floor{grid-template-columns:1fr;padding:8px}.desk .ava{width:40px;height:40px}}
+
+/* ===== 빌딩 ===== */
+.bwrap{background:linear-gradient(180deg,#faf7f1,#f1ebe1);border-radius:18px;padding:14px 10px 10px;margin-bottom:14px;position:relative}
+.bhead{display:flex;justify-content:space-between;align-items:center;padding:0 6px 6px}
+.bhead .logo{display:flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.5px;font-size:16px}
+.bhead .logo i{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:7px;background:#1b1b1b;color:#fff;font-style:normal;font-size:13px}
+.mybtn{background:linear-gradient(180deg,#c9a66b,#a8834a);color:#fff;border-radius:99px;padding:8px 14px;font-weight:800;font-size:13px;box-shadow:0 2px 0 #8a6a36}
+#bld{width:100%;height:auto;display:block}
+#bld .flabel{cursor:pointer}
+#bld .flabel:hover rect{fill:#f3e6cc}
+#bld .ch{cursor:pointer}
+.bfoot{text-align:center;font-size:13px;color:#7a6a55;margin-top:4px}
+.bfoot a{color:#8a6a36;font-weight:800;text-decoration:underline;cursor:pointer}
+.arrive{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);background:#1b2430;color:#fff;border-radius:99px;padding:8px 16px;font-size:14px;font-weight:700;opacity:0;transition:.3s;pointer-events:none;white-space:nowrap}
+.arrive.show{opacity:1}
 </style>
 </head>
 <body>
@@ -191,8 +206,14 @@ nav button.on{color:var(--blue)}
           <button class="sm g" id="editAva">🎨 꾸미기</button>
         </div>
       </div>
+      <div class="bwrap">
+        <div class="bhead"><div class="logo"><i>F</i>FIRST OFFICE</div><button class="mybtn" id="toMe">📍 내 자리로</button></div>
+        <div class="arrive" id="arrive"></div>
+        <svg id="bld" viewBox="0 0 960 640" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="bfoot">층을 눌러 자세히 보기 · <a id="playMe">▶ 출근 모션 미리보기</a></div>
+      </div>
       <div class="office-top">
-        <h2>🏢 FIRST OFFICE <span class="muted" style="font-size:12px;font-weight:500">스마트스퀘어 B동 19층</span></h2>
+        <h2 id="floorTitle">전체 층</h2>
         <div class="occ">지금 출근 <b id="occIn">0</b> / <span id="occAll">0</span>명</div>
       </div>
       <div class="legend"><span><i class="dot in" style="position:static;display:inline-block"></i>출근</span><span>🚗 외근</span><span>🌴 휴무</span><span>🌙 퇴근</span><span style="opacity:.5">흐림 = 아직 미출근</span></div>
@@ -438,7 +459,8 @@ $("inBtn").onclick = async () => {
   try {
     if (mode === "in") {
       const r = await rpc("att_check_in", { p_token: token, p_lat: c?.latitude ?? null, p_lng: c?.longitude ?? null, p_acc: c?.accuracy ?? null });
-      toast(r.status === "지각" ? `${r.time} 출근 · 지각 처리되었습니다` : `${r.time} 출근 완료! 오피스 자리에 캐릭터가 앉았어요 🔥`);
+      toast(r.status === "지각" ? `${r.time} 출근 · 지각 처리되었습니다` : `${r.time} 출근 완료! 오늘도 파이팅 🔥`);
+      setTimeout(() => goOfficeAndPlay(), 700);
       $("gpsInfo").textContent = r.method === "IP" ? "🏢 사무실 네트워크로 인증됨" : r.dist != null ? `📍 지점과 거리 ${r.dist}m` : "";
     } else {
       const r = await rpc("att_check_out", { p_token: token, p_lat: c?.latitude ?? null, p_lng: c?.longitude ?? null, p_acc: c?.accuracy ?? null });
@@ -607,7 +629,13 @@ async function loadOffice() {
   OFFICE = await rpc("att_office", { p_token: token });
   renderOffice();
   clearInterval(offTimer);
-  offTimer = setInterval(() => { if (!$("tab-office").classList.contains("hidden")) rpc("att_office", { p_token: token }).then(d => { OFFICE = d; renderOffice(); }).catch(() => {}); }, 60000);
+  seenIn = new Set(OFFICE.staff.filter(p => p.state === "in").map(p => p.id));
+  offTimer = setInterval(() => { if (!$("tab-office").classList.contains("hidden")) rpc("att_office", { p_token: token }).then(d => {
+    OFFICE = d; renderOffice();
+    const fresh = d.staff.filter(p => p.state === "in" && !seenIn.has(p.id) && p.id !== d.me);
+    fresh.forEach(p => seenIn.add(p.id));
+    (async () => { for (const p of fresh.slice(0, 3)) { while (animBusy) await new Promise(r => setTimeout(r, 300)); await playArrival(p, false); } })();
+  }).catch(() => {}); }, 30000);
 }
 function renderOffice() {
   const all = OFFICE.staff, me = all.find(p => p.id === OFFICE.me);
@@ -617,8 +645,10 @@ function renderOffice() {
     $("myAvaSub").textContent = { in: "출근 완료 · 자리에 앉아 있어요", field: "외근 중", off: "오늘 휴무", left: "퇴근했어요", absent: "아직 출근 전이에요" }[me.state];
   }
   $("occIn").textContent = all.filter(p => p.state === "in").length; $("occAll").textContent = all.length;
+  if (!animBusy) drawBuilding();
   const teams = []; const map = {};
-  all.forEach(p => { if (!map[p.team]) { map[p.team] = []; teams.push(p.team); } map[p.team].push(p); });
+  all.filter(p => !floorSel || floorOf(p) === floorSel).forEach(p => { if (!map[p.team]) { map[p.team] = []; teams.push(p.team); } map[p.team].push(p); });
+  $("floorTitle").textContent = floorSel ? FLOORS[floorSel].label + " " + FLOORS[floorSel].name : "전체 층";
   teams.sort((a, b) => (a.startsWith("지원") ? -1 : 0) - (b.startsWith("지원") ? -1 : 0));
   $("floor").innerHTML = teams.map(t => {
     const ms = map[t]; const n = ms.filter(p => p.state === "in" || p.state === "field").length;
@@ -664,6 +694,133 @@ window.removeIp = async ip => {
   if (!confirm(`${ip} 를 삭제할까요?`)) return;
   try { await rpc("att_admin_office_ip", { p_token: token, p_action: "remove", p_ip: ip }); renderIps(await rpc("att_net_status", { p_token: token })); } catch (e) { toast(e.message); }
 };
+
+// ===== 빌딩 단면 + 출근 모션 =====
+const TEAM_A = ["장형재팀", "정지명팀", "이장현팀", "박상훈팀", "노희명팀"];
+const FLOORS = { 5: { label: "5F", name: "지점장실 · GM" }, 4: { label: "4F", name: "팀장" }, 3: { label: "3F", name: "영업 A" }, 2: { label: "2F", name: "영업 B" }, 1: { label: "1F", name: "로비 · 지원팀" } };
+function floorOf(p) {
+  if (p.position === "BM" || p.position === "GM") return 5;
+  if (p.position === "TL") return 4;
+  if (p.team.startsWith("지원")) return 1;
+  return TEAM_A.includes(p.team) ? 3 : 2;
+}
+let floorSel = 0, seenIn = null, animBusy = false;
+const B = { x0: 205, x1: 805, dx: 92, dy: -58, H: 84, base: 588, step: 98 };
+const yb = f => B.base - (f - 1) * B.step;
+const lerp = (a, b, t) => a + (b - a) * t;
+function deskPos(f) {
+  const ms = OFFICE.staff.filter(p => floorOf(p) === f).sort((a, b) => (a.team > b.team ? 1 : a.team < b.team ? -1 : a.sort - b.sort));
+  const rows = ms.length > 12 ? 2 : 1, per = Math.ceil(ms.length / rows);
+  const left = B.x0 + (f === 1 ? 300 : 80), size = rows === 2 ? 18 : 26;
+  const pos = {};
+  ms.forEach((p, i) => {
+    const r = Math.floor(i / per), c = i % per;
+    const t = rows === 2 ? [0.32, 0.72][r] : 0.5;
+    const right = B.x1 - 34 - B.dx * 0.72;
+    const span = Math.min(right - left, per * (rows === 2 ? 24 : 54));
+    const x = left + (per === 1 ? 0 : (c / (per - 1)) * span) + B.dx * t;
+    const y = yb(f) + B.dy * t;
+    pos[p.id] = { x, y, s: size, r, f };
+  });
+  return { ms, pos };
+}
+function miniAva(p, x, y, s, extra = "") { return avatarSVG(avaOf(p)).replace("<svg ", `<svg x="${x - s / 2}" y="${y - s}" width="${s}" height="${s}" ${extra} `); }
+function deskSVG(x, y, w) {
+  return `<polygon points="${x - w / 2},${y} ${x + w / 2},${y} ${x + w / 2 + 6},${y - 5} ${x - w / 2 + 6},${y - 5}" fill="#8b5e3c"/><rect x="${x - w / 2}" y="${y}" width="${w}" height="4" fill="#5d3c24"/>`;
+}
+function drawBuilding() {
+  const { x0, x1, dx, dy, H } = B; let o = "";
+  o += `<defs><linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9c9a1"/><stop offset="1" stop-color="#d4a877"/></linearGradient>
+    <linearGradient id="side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f3e3c8"/><stop offset="1" stop-color="#e3c9a0"/></linearGradient></defs>`;
+  // 지면
+  o += `<polygon points="${x0 - 70},${B.base + 26} ${x1 + 40},${B.base + 26} ${x1 + dx + 90},${B.base + dy - 4} ${x0 + dx - 40},${B.base + dy - 4}" fill="#e6dccb"/>`;
+  o += `<rect x="${x0 - 40}" y="${B.base + 14}" width="110" height="8" fill="#6b8f4e"/><rect x="${x0 + 180}" y="${B.base + 14}" width="120" height="8" fill="#6b8f4e"/><rect x="${x1 + 20}" y="${B.base}" width="46" height="7" fill="#6b8f4e"/>`;
+  for (let f = 1; f <= 5; f++) {
+    const y = yb(f), top = y - H;
+    const { ms, pos } = deskPos(f);
+    o += `<g class="fl" data-f="${f}">`;
+    o += `<polygon points="${x0 + dx},${y + dy} ${x1 + dx},${y + dy} ${x1 + dx},${top + dy} ${x0 + dx},${top + dy}" fill="url(#wood)"/>`;
+    for (let k = 1; k < 8; k++) { const xx = x0 + dx + k * (x1 - x0) / 8; o += `<line x1="${xx}" y1="${top + dy}" x2="${xx}" y2="${y + dy}" stroke="#c79c6c" stroke-width="1" opacity=".5"/>`; }
+    o += `<polygon points="${x0},${y} ${x1},${y} ${x1 + dx},${y + dy} ${x0 + dx},${y + dy}" fill="${floorSel === f ? "#f6e7c9" : "#efe6d6"}"/>`;
+    // 엘리베이터
+    const ex = x0 + dx + 12;
+    o += `<rect x="${ex}" y="${top + dy + 12}" width="34" height="${H - 12}" fill="#2b2b2b"/><rect x="${ex + 3}" y="${top + dy + 22}" width="13" height="${H - 22}" fill="#c9b48a"/><rect x="${ex + 18}" y="${top + dy + 22}" width="13" height="${H - 22}" fill="#bfa97c"/>`;
+    o += `<rect x="${ex + 7}" y="${top + dy + 13}" width="20" height="8" rx="2" fill="#111"/><text x="${ex + 17}" y="${top + dy + 19.5}" font-size="7" fill="#f2c14e" text-anchor="middle" font-weight="700">${f}F</text>`;
+    if (f === 1) { // 로비 안내데스크 + 입구
+      o += `<polygon points="${x0 + 120},${y - 8} ${x0 + 220},${y - 8} ${x0 + 232},${y - 16} ${x0 + 132},${y - 16}" fill="#f7f1e6" stroke="#d8c8ac"/><rect x="${x0 + 120}" y="${y - 8}" width="100" height="8" fill="#e7dcc8"/>`;
+      o += `<rect x="${x1 - 60}" y="${y - 3}" width="54" height="3" fill="#c9a66b"/>`;
+    }
+    // 책상 + 캐릭터 (뒤 행부터)
+    const order = [...ms].sort((a, b) => pos[a.id].r - pos[b.id].r);
+    order.forEach(p => {
+      const d = pos[p.id], here = p.state === "in";
+      if (here) o += `<g class="ch" data-id="${p.id}" onclick="showPerson(${p.id})">${miniAva(p, d.x, d.y - 2, d.s)}${p.status === "지각" ? `<circle cx="${d.x + d.s / 2 - 2}" cy="${d.y - d.s}" r="3" fill="#e5484d"/>` : ""}${p.id === OFFICE.me ? `<circle id="meRing" cx="${d.x}" cy="${d.y - d.s / 2}" r="${d.s * 0.75}" fill="none" stroke="#1f6feb" stroke-width="2" opacity="0"/>` : ""}</g>`;
+      else o += `<rect x="${d.x - 4}" y="${d.y - 10}" width="8" height="7" rx="1.5" fill="#3b3b3b" opacity=".75"/>`;
+      o += deskSVG(d.x, d.y, d.s * 0.95);
+    });
+    // 유리벽 + 측벽 + 슬래브
+    o += `<polygon points="${x0},${y} ${x0 + dx},${y + dy} ${x0 + dx},${top + dy} ${x0},${top}" fill="#b9cfdc" opacity=".45"/><line x1="${x0}" y1="${y}" x2="${x0}" y2="${top}" stroke="#9fb6c4"/>`;
+    o += `<polygon points="${x1},${y + 6} ${x1 + dx},${y + dy + 6} ${x1 + dx},${top + dy} ${x1},${top}" fill="url(#side)"/>`;
+    o += `<rect x="${x0}" y="${y}" width="${x1 - x0}" height="7" fill="#2a2522"/><polygon points="${x1},${y} ${x1 + dx},${y + dy} ${x1 + dx},${y + dy + 7} ${x1},${y + 7}" fill="#1c1916"/>`;
+    // 층 라벨
+    const inN = ms.filter(p => p.state === "in").length;
+    const ly = y - H / 2 + 4, sel = floorSel === f;
+    o += `<g class="flabel" onclick="pickFloor(${f})"><line x1="182" y1="${ly}" x2="${x0}" y2="${ly}" stroke="#c9b48a"/><circle cx="${x0}" cy="${ly}" r="3" fill="#c9b48a"/>
+      <rect x="10" y="${ly - 16}" width="172" height="32" rx="16" fill="${sel ? "#fff6e3" : "#f7efe0"}" stroke="${sel ? "#a8834a" : "#e5d6bb"}" stroke-width="${sel ? 2 : 1}"/>
+      <text x="26" y="${ly + 6}" font-size="17" font-weight="800" fill="#a8834a">${FLOORS[f].label}</text><text x="58" y="${ly + 5}" font-size="12" font-weight="700" fill="#3a3128">${FLOORS[f].name}</text>
+      <text x="172" y="${ly + 5}" font-size="10.5" fill="#8a7a62" text-anchor="end">${inN}/${ms.length}</text></g>`;
+    o += `</g>`;
+  }
+  // 옥상
+  const ty = yb(5) - B.H;
+  o += `<polygon points="${x0},${ty} ${x1},${ty} ${x1 + dx},${ty + dy} ${x0 + dx},${ty + dy}" fill="#dccfba"/><rect x="${x0}" y="${ty}" width="${x1 - x0}" height="6" fill="#2a2522"/>`;
+  for (let k = 0; k < 5; k++) o += `<rect x="${x0 + dx + 30 + k * 80}" y="${ty + dy + 2}" width="50" height="7" fill="#6b8f4e"/>`;
+  o += `<polygon points="${x1 - 40},${ty + dy + 8} ${x1 + 60},${ty + dy + 8} ${x1 + 60},${ty + dy - 34} ${x1 - 40},${ty + dy - 34}" fill="#232323"/><text x="${x1 + 10}" y="${ty + dy - 6}" font-size="16" font-weight="900" fill="#fff" text-anchor="middle">FIRST</text>`;
+  o += `<g id="walker"></g>`;
+  $("bld").innerHTML = o;
+}
+window.pickFloor = f => { floorSel = floorSel === f ? 0 : f; renderOffice(); };
+$("toMe").onclick = () => {
+  const me = OFFICE?.staff.find(p => p.id === OFFICE.me); if (!me) return;
+  floorSel = floorOf(me); renderOffice();
+  const ring = document.getElementById("meRing");
+  if (ring) ring.animate([{ opacity: 1, r: 8 }, { opacity: 0, r: 22 }], { duration: 900, iterations: 3 });
+  else toast("아직 출근 전이라 자리가 비어 있어요");
+};
+$("playMe").onclick = () => { const me = OFFICE?.staff.find(p => p.id === OFFICE.me); if (me) playArrival(me, true); };
+
+function tween(ms, fn) { return new Promise(res => { const t0 = performance.now(); const step = now => { const t = Math.min(1, (now - t0) / ms); fn(t); t < 1 ? requestAnimationFrame(step) : res(); }; requestAnimationFrame(step); }); }
+const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+async function playArrival(p, preview) {
+  if (animBusy || !OFFICE) return; animBusy = true;
+  const f = floorOf(p), { pos } = deskPos(f), d = pos[p.id];
+  const w = document.getElementById("walker"); const s = 24;
+  const seat = document.querySelector(`#bld .ch[data-id="${p.id}"]`); if (seat) seat.style.opacity = 0;
+  const ex = B.x0 + B.dx + 29, ey1 = yb(1) + B.dy - 2, entX = B.x1 - 30, entY = yb(1) - 2;
+  const draw = (x, y, flip, op = 1) => { w.innerHTML = `<g opacity="${op}" transform="translate(${x},${y}) scale(${flip ? -1 : 1},1)">${miniAva(p, 0, 0, s)}</g>`; };
+  $("bld").scrollIntoView({ behavior: "smooth", block: "center" });
+  const msg = $("arrive"); msg.textContent = `${p.position} ${p.name} 출근${preview ? " (미리보기)" : "!"}`; msg.classList.add("show");
+  // 1) 입구 → 엘리베이터 (1F)
+  await tween(1600, t => { const e = ease(t); draw(lerp(entX, ex, e), lerp(entY, ey1, e) - Math.abs(Math.sin(t * 18)) * 2.5, true); });
+  await tween(250, t => draw(ex, ey1, true, 1 - t));
+  // 2) 엘리베이터 상승
+  const eyF = yb(f) + B.dy - 2;
+  await tween(Math.max(300, 220 * (f - 1)), () => {});
+  // 3) 자기 층 도착 → 자리까지
+  await tween(250, t => draw(ex, eyF, false, t));
+  await tween(1300, t => { const e = ease(t); draw(lerp(ex, d.x, e), lerp(eyF, d.y - 2, e) - Math.abs(Math.sin(t * 16)) * 2.5, d.x < ex); });
+  w.innerHTML = "";
+  if (seat) { seat.style.opacity = 1; seat.animate([{ transform: "translateY(-6px)" }, { transform: "translateY(0)" }], { duration: 300 }); }
+  else { const tmp = document.createElementNS("http://www.w3.org/2000/svg", "g"); tmp.innerHTML = miniAva(p, d.x, d.y - 2, d.s); document.getElementById("bld").appendChild(tmp); setTimeout(() => tmp.remove(), 1500); }
+  setTimeout(() => msg.classList.remove("show"), 900);
+  animBusy = false;
+}
+async function goOfficeAndPlay() {
+  document.querySelector('nav button[data-t="office"]').click();
+  for (let i = 0; i < 30 && !OFFICE; i++) await new Promise(r => setTimeout(r, 100));
+  await new Promise(r => setTimeout(r, 400));
+  const me = OFFICE?.staff.find(p => p.id === OFFICE.me); if (me) playArrival(me, false);
+}
 
 boot();
 </script>
