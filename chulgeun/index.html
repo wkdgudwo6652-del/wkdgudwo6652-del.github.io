@@ -1525,7 +1525,8 @@ function deskPos(f) {
     const t = rows === 3 ? [0.2, 0.5, 0.8][r] : rows === 2 ? [0.32, 0.72][r] : 0.5;
     const right = B.x1 - 34 - B.dx * (rows === 3 ? 0.8 : 0.72);
     const span = Math.min(right - left, per * (rows === 1 ? 54 : 24));
-    const x = (per === 1 ? (left + right) / 2 : left + (c / (per - 1)) * span) + B.dx * t;
+    const off = rows === 1 ? (right - left - span) / 2 : 0; // 1줄이면 가운데 정렬
+    const x = (per === 1 ? (left + right) / 2 : left + off + (c / (per - 1)) * span) + B.dx * t;
     const y = yb(f) + B.dy * t;
     pos[p.id] = { x, y, s: size, r, f };
   });
