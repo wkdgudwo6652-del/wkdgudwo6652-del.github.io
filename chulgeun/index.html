@@ -470,14 +470,14 @@ table.rec td{vertical-align:top;padding-top:10px;padding-bottom:10px}table.rec s
     <!-- 휴가 관리 탭 -->
     <div id="tab-lv" class="hidden">
       <div class="card">
-        <div class="row" style="margin-bottom:12px"><h3 style="flex:1;margin:0">🌴 직원별 휴가 현황</h3>
+        <div class="row" style="margin-bottom:12px"><h3 style="flex:1;margin:0">🌴 직원별 휴가 현황</h3><span class="muted" id="lvRole" style="font-size:12.5px;margin-right:8px"></span>
           <input id="lvQ" class="inp" placeholder="이름 검색" style="flex:0 0 150px;padding:9px 12px"></div>
         <div class="chips" id="lvChips"></div>
         <p class="muted" id="lvSum" style="margin-bottom:8px"></p>
         <div class="tw"><table><thead><tr><th>이름</th><th class="hide-m">팀</th><th class="num">남은 휴가</th><th class="num hide-m">올해 사용</th><th></th></tr></thead>
         <tbody id="lvBody"></tbody></table></div>
       </div>
-      <div class="card"><h3>휴가 변경 내역</h3><div id="lvHist"></div></div>
+      <div class="card" id="lvHistCard"><h3>휴가 변경 내역</h3><div id="lvHist"></div></div>
     </div>
 
     <!-- 관리 탭 -->
@@ -546,9 +546,9 @@ table.rec td{vertical-align:top;padding-top:10px;padding-bottom:10px}table.rec s
     <button data-t="cal" data-name="캘린더"><span class="ic">📆</span>캘린더</button>
     <button data-t="history" data-name="출근 기록"><span class="ic">📋</span>출근 기록</button>
     <button data-t="leave" data-name="외근·휴무 신청"><span class="ic">📝</span>외근·휴무 신청</button>
+    <button data-t="lv" data-name="휴가 현황" id="navLv"><span class="ic">🌴</span>휴가 현황</button>
     <div class="sgrp" id="navAdminGrp" style="display:none">관리</div>
     <button data-t="admin" data-name="근무 현황" id="navAdmin" class="hidden"><span class="ic">📊</span>근무 현황</button>
-    <button data-t="lv" data-name="휴가 관리" id="navLv" class="hidden"><span class="ic">🌴</span>휴가 관리</button>
   </aside>
 </section>
 
@@ -720,7 +720,7 @@ async function boot() {
   $("whoName").textContent = `${ME.team} · ${ME.position} ${ME.name}`;
   if (ME.must_change_pin) $("pinModal").classList.remove("hidden");
   if (ME.role !== "staff") { $("navAdmin").classList.remove("hidden"); $("navAdminGrp").style.display = ""; }
-  if (ME.leave_mgr) { $("navLv").classList.remove("hidden"); $("navAdminGrp").style.display = ""; }
+  $("navLv").textContent = ""; $("navLv").innerHTML = `<span class="ic">🌴</span>${ME.leave_mgr ? "휴가 관리" : "휴가 현황"}`; $("navLv").dataset.name = ME.leave_mgr ? "휴가 관리" : "휴가 현황";
   if (ME.role !== "admin") $("setTabBtn").classList.add("hidden");
   const n = kst();
   $("hMonth").value = ym(n); $("aMonth").value = ym(n); $("aDate").value = ymd(n); $("rDate").value = ymd(n);
@@ -1201,7 +1201,9 @@ function renderLv() {
   $("lvSum").textContent = `${rows.length}명 · 남은 휴가 합계 ${fmtD(tot)}일 · 휴가 있는 인원 ${rows.filter(p => +p.leave_balance > 0).length}명`;
   $("lvBody").innerHTML = rows.map(p => `<tr><td><b>${esc(p.name)}</b> <span class="muted">${esc(p.position)}</span></td><td class="muted hide-m">${esc(p.team)}</td>
     <td class="num"><span class="lvn ${+p.leave_balance ? "" : "z"}">${fmtD(p.leave_balance)}</span>일</td><td class="num muted hide-m">${fmtD(p.used_year)}일</td>
-    <td class="num"><button class="sm g" onclick="openLv(${p.id})">추가·차감</button></td></tr>`).join("");
+    <td class="num">${LV.mgr ? `<button class="sm g" onclick="openLv(${p.id})">추가·차감</button>` : p.id === ME.id ? '<span class="tg read">나</span>' : ""}</td></tr>`).join("");
+  $("lvRole").textContent = LV.mgr ? "추가·차감 권한: BM · 매니저" : "조회 전용 · 휴가 추가는 매니저에게 문의";
+  $("lvHistCard").classList.toggle("hidden", !LV.mgr);
   $("lvHist").innerHTML = LV.log.length ? LV.log.map(g => `<div class="lvrow"><span><span class="muted">${g.at}</span> <b>${esc(g.name)}</b> <span class="muted">${esc(g.team)}</span> · ${esc(g.reason || "")}${g.by_name ? ` <span class="muted">(처리: ${esc(g.by_name)})</span>` : ""}</span>
     <span class="d ${g.delta > 0 ? "p" : "n"}">${g.delta > 0 ? "+" : ""}${fmtD(g.delta)}일 → ${fmtD(g.balance_after)}일</span></div>`).join("") : '<p class="muted">아직 변경 내역이 없습니다</p>';
 }
