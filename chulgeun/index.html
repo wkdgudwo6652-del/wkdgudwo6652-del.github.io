@@ -298,12 +298,12 @@ table.rec td{vertical-align:top;padding-top:10px;padding-bottom:10px}table.rec s
 <!-- 앱 -->
 <section id="app" class="hidden">
   <header>
-    <div class="brand"><button class="menuBtn" id="menuBtn" aria-label="메뉴">☰</button><span id="pgTitle">출근</span></div>
+    <div class="brand"><button class="menuBtn" id="menuBtn" aria-label="메뉴">☰</button><span id="pgTitle">오피스</span></div>
     <div class="who"><span id="whoName"></span><br><a href="#" id="logout">로그아웃</a></div>
   </header>
   <main>
     <!-- 출근 탭 -->
-    <div id="tab-home">
+    <div id="tab-home" class="hidden">
       <div class="card clock">
         <div class="date" id="cDate"></div>
         <div class="time" id="cTime">--:--:--</div>
@@ -324,7 +324,7 @@ table.rec td{vertical-align:top;padding-top:10px;padding-bottom:10px}table.rec s
 
 
     <!-- 오피스 탭 -->
-    <div id="tab-office" class="hidden">
+    <div id="tab-office">
       <div class="card">
         <div class="mycard">
           <div id="myAva"></div>
@@ -524,8 +524,7 @@ table.rec td{vertical-align:top;padding-top:10px;padding-bottom:10px}table.rec s
   <aside id="nav" class="side">
     <div class="sbrand"><img id="sideLogo" alt="KS"><div><b>KS OFFICE</b><small>KS오토플랜 퍼스트지점</small></div></div>
     <div class="sgrp">기본</div>
-    <button data-t="home" data-name="출근" class="on"><span class="ic">⏰</span>출근</button>
-    <button data-t="office" data-name="오피스"><span class="ic">🏢</span>오피스</button>
+    <button data-t="office" data-name="오피스" class="on"><span class="ic">🏢</span>오피스</button>
     <button data-t="work" data-name="내 업무"><span class="ic">✅</span>내 업무</button>
     <button data-t="cal" data-name="캘린더"><span class="ic">📆</span>캘린더</button>
     <button data-t="history" data-name="출근 기록"><span class="ic">📋</span>출근 기록</button>
@@ -691,6 +690,7 @@ async function boot() {
   if (ME.role !== "admin") $("setTabBtn").classList.add("hidden");
   const n = kst();
   $("hMonth").value = ym(n); $("aMonth").value = ym(n); $("aDate").value = ymd(n); $("rDate").value = ymd(n);
+  syncIO(); loadOffice().catch(e => toast(e.message));
 }
 async function loadMe() {
   const d = await rpc("att_me", { p_token: token });
@@ -726,11 +726,11 @@ $("inBtn").onclick = async () => {
     const n = kst(); const [eh, em] = SET.end_time.split(":").map(Number);
     if (n.getHours() * 60 + n.getMinutes() < eh * 60 + em && !confirm(`퇴근 시간(${SET.end_time.slice(0, 5)}) 전입니다. 퇴근 처리할까요?`)) return;
   }
-  $("inBtn").disabled = true;
+  $("inBtn").disabled = true; $("oIn").disabled = $("oOut").disabled = true;
   let c = null, onNet = false;
   try { onNet = (await rpc("att_net_status", { p_token: token })).office; } catch (e) {}
   if (!onNet) {
-    $("gpsInfo").textContent = "📍 위치 확인 중…";
+    $("gpsInfo").textContent = "📍 위치 확인 중…"; toast("📍 위치 확인 중…", 5000);
     try { c = await getPos(); } catch (e) { if (mode !== "out") $("gpsInfo").textContent = e.message; }
   } else { $("gpsInfo").textContent = "🏢 사무실 네트워크 확인 중…"; }
   try {
