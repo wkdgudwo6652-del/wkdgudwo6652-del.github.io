@@ -137,7 +137,9 @@ th,td,.pill,.sm{white-space:nowrap}
 @media(min-width:1200px){.offgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}.offgrid .bwrap{margin-bottom:0}.spanel{position:sticky;top:12px}}
 .spanel{background:#fff;border:1px solid #ece4d6;border-radius:18px;padding:16px 14px 12px;margin-bottom:14px;box-shadow:0 1px 0 #efe7da}
 .sp-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}.sp-h b{font-size:17px}.sp-h span{color:#a8834a;font-weight:700;font-size:14px}.sp-h em{font-style:normal}
-.sp-f{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:9px}
+.sp-f{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-bottom:9px}.sp-f button{grid-column:span 2}.sp-f button.w3{grid-column:span 3}
+.sp-f button.lt{color:#d9480f;border-color:#f6c9a8;background:#fff4ec}.sp-f button.lt.on{background:#e8590c;color:#fff;border-color:#e8590c}
+.sp-late{font-size:12px;font-weight:700;color:#d9480f;background:#fff4ec;border-radius:99px;padding:3px 9px}
 .sp-f button{border:1px solid #e9dcc4;background:#f8f2e8;color:#3a3128;border-radius:11px;padding:10px 4px;font-weight:700;font-size:14px;cursor:pointer}
 .sp-f button.on{background:#25221e;color:#fff;border-color:#25221e}.sp-f em{font-style:normal}
 .sp-s{display:flex;gap:7px;margin-bottom:6px}.sp-s select,.sp-s input{flex:1;min-width:0;border:1px solid #d7dde6;border-radius:10px;padding:9px 8px;font-size:14px;background:#fff;font-family:inherit}
@@ -278,12 +280,12 @@ th,td,.pill,.sm{white-space:nowrap}
       <aside class="spanel">
         <div class="sp-h"><b>직원 현황</b><span>전체 <em id="spTotal">0</em>명</span></div>
         <div class="sp-f" id="spFilt">
-          <button data-k="all" class="on">전체 <em></em></button><button data-k="in">근무 중 <em></em></button>
-          <button data-k="absent">출근 전 <em></em></button><button data-k="etc">외근·퇴근 등 <em></em></button>
+          <button data-k="all" class="on">전체 <em></em></button><button data-k="in">근무 중 <em></em></button><button data-k="late" class="lt">지각 <em></em></button>
+          <button data-k="absent" class="w3">출근 전 <em></em></button><button data-k="etc" class="w3">외근·퇴근 등 <em></em></button>
         </div>
         <div class="sp-s"><select id="spTeam"></select><input id="spQ" placeholder="이름 검색"></div>
         <div class="sp-list" id="spList"></div>
-        <p class="sp-note">출근 전 = 오늘 출근 기록이 없는 상태(결근·지각 아님) · 접속 장소는 최근 15분 내 앱 접속 기준이며 등록된 사무실 인터넷(IP)으로 판단합니다. 실제 위치 확인이 아닙니다.</p>
+        <p class="sp-note">지각 = 09:01 이후 출근 찍은 사람(퇴근했어도 포함, 늦게 온 순) · 출근 전 = 오늘 출근 기록이 없는 상태 · 접속 장소는 최근 15분 내 앱 접속 기준이며 등록된 사무실 인터넷(IP)으로 판단합니다. 실제 위치 확인이 아닙니다.</p>
       </aside></div>
       <div class="office-top">
         <h2 id="floorTitle">전체 층</h2>
@@ -835,17 +837,17 @@ function renderStaffPanel() {
   const all = OFFICE.staff, meId = OFFICE.me;
   const grp = p => p.state === "in" ? "in" : p.state === "absent" ? "absent" : "etc";
   $("spTotal").textContent = all.length;
-  const cnt = { all: all.length, in: 0, absent: 0, etc: 0 }; all.forEach(p => cnt[grp(p)]++);
+  const cnt = { all: all.length, in: 0, absent: 0, etc: 0, late: 0 }; all.forEach(p => { cnt[grp(p)]++; if (p.status === "지각") cnt.late++; });
   $("spFilt").querySelectorAll("button").forEach(b => { b.querySelector("em").textContent = cnt[b.dataset.k]; b.classList.toggle("on", b.dataset.k === spK); });
   const sel = $("spTeam"), cur = sel.value;
   const teams = [...new Set(all.map(p => p.team))].sort((a, b) => a.localeCompare(b, "ko"));
   sel.innerHTML = '<option value="">전체 팀</option>' + teams.map(t => `<option ${t === cur ? "selected" : ""}>${esc(t)}</option>`).join("");
   const q = $("spQ").value.trim();
-  const list = all.filter(p => (spK === "all" || grp(p) === spK) && (!sel.value || p.team === sel.value) && (!q || p.name.includes(q)))
-    .sort((a, b) => (b.id === meId) - (a.id === meId) || floorOf(b) - floorOf(a) || a.sort - b.sort);
+  const list = all.filter(p => (spK === "all" || (spK === "late" ? p.status === "지각" : grp(p) === spK)) && (!sel.value || p.team === sel.value) && (!q || p.name.includes(q)))
+    .sort(spK === "late" ? (a, b) => (b.check_in || "").localeCompare(a.check_in || "") : (a, b) => (b.id === meId) - (a.id === meId) || floorOf(b) - floorOf(a) || a.sort - b.sort);
   const pill = p => {
     if (p.state === "in") return `<span class="sp-pill ${p.status === "지각" ? "late" : "in"}">근무${p.check_in ? " · " + p.check_in : ""}${p.status === "지각" ? " 지각" : ""}</span>`;
-    return `<span class="sp-pill ${p.state}">${{ absent: "출근 전", field: "외근", off: "휴무", left: "퇴근" }[p.state]}</span>`;
+    return `<span class="sp-pill ${p.state}">${{ absent: "출근 전", field: "외근", off: "휴무", left: "퇴근" }[p.state]}</span>${p.status === "지각" ? `<span class="sp-late">지각${p.check_in ? " " + p.check_in : ""}</span>` : ""}`;
   };
   const net = p => p.net === "office" ? '<span class="sp-net">📶 퍼스트지점 네트워크</span>' : p.net === "outside" ? '<span class="sp-net out">📶 회사 외 네트워크</span>' : "";
   $("spList").innerHTML = list.length ? list.map(p => `<div class="sp-it" onclick="showPerson(${p.id})"><div class="av">${avatarSVG(avaOf(p))}</div><div class="bd">
