@@ -125,6 +125,26 @@ nav button.on{color:var(--blue)}
 @media(max-width:560px){.arrive{font-size:12px;padding:6px 12px}.floor{grid-template-columns:1fr;padding:8px}.desk .ava{width:40px;height:40px}}
 
 /* ===== 빌딩 ===== */
+.offgrid{display:block}
+@media(min-width:900px){main:has(#tab-office:not(.hidden)){max-width:1260px}.offgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}.offgrid .bwrap{margin-bottom:0}.spanel{position:sticky;top:12px}}
+.spanel{background:#fff;border:1px solid #ece4d6;border-radius:18px;padding:16px 14px 12px;margin-bottom:14px;box-shadow:0 1px 0 #efe7da}
+.sp-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}.sp-h b{font-size:17px}.sp-h span{color:#a8834a;font-weight:700;font-size:14px}.sp-h em{font-style:normal}
+.sp-f{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:9px}
+.sp-f button{border:1px solid #e9dcc4;background:#f8f2e8;color:#3a3128;border-radius:11px;padding:10px 4px;font-weight:700;font-size:14px;cursor:pointer}
+.sp-f button.on{background:#25221e;color:#fff;border-color:#25221e}.sp-f em{font-style:normal}
+.sp-s{display:flex;gap:7px;margin-bottom:6px}.sp-s select,.sp-s input{flex:1;min-width:0;border:1px solid #d7dde6;border-radius:10px;padding:9px 8px;font-size:14px;background:#fff;font-family:inherit}
+.sp-list{max-height:min(640px,70vh);overflow-y:auto;margin:0 -4px;padding:0 4px}
+.sp-it{display:flex;gap:10px;padding:11px 4px;border-bottom:1px solid #f2ede4;cursor:pointer}.sp-it:last-child{border-bottom:0}.sp-it:hover{background:#fbf8f2}
+.sp-it .av{width:38px;height:38px;flex:0 0 38px}
+.sp-it .bd{flex:1;min-width:0}.sp-it .nm{display:flex;align-items:baseline;gap:6px}.sp-it .nm b{font-size:15px}.sp-it .nm span{color:#8a8277;font-size:12.5px}.sp-it .nm i{margin-left:auto;font-style:normal;font-weight:800;color:#a8834a;font-size:12.5px}
+.sp-it .tm{color:#8a8277;font-size:12.5px;margin:1px 0 5px}
+.sp-it .st{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sp-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid #e3e7ee;border-radius:99px;padding:3px 10px;font-size:12.5px;font-weight:700;color:#3a3128}
+.sp-pill:before{content:"";width:8px;height:8px;border-radius:50%;background:#c4cbd6}
+.sp-pill.in:before{background:#22b35e}.sp-pill.late:before{background:#f08a24}.sp-pill.field:before{background:#3b82f6}.sp-pill.off:before{background:#a78bfa}.sp-pill.left:before{background:#64748b}
+.sp-net{font-size:12px;color:#4a6fa5;font-weight:600}.sp-net.out{color:#9a8f80}
+.sp-empty{color:#8a8277;text-align:center;padding:24px 0;font-size:14px}
+.sp-note{color:#8a8277;font-size:11.5px;line-height:1.5;margin-top:8px;padding-top:8px;border-top:1px solid #f2ede4}
 .bwrap{background:linear-gradient(180deg,#faf7f1,#f1ebe1);border-radius:18px;padding:14px 10px 10px;margin-bottom:14px;position:relative}
 .bhead{display:flex;justify-content:space-between;align-items:center;padding:0 6px 6px}
 .bhead .logo{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:1px;font-size:17px;color:#1b1b1b}
@@ -206,12 +226,22 @@ nav button.on{color:var(--blue)}
           <button class="sm g" id="editAva">🎨 꾸미기</button>
         </div>
       </div>
-      <div class="bwrap">
+      <div class="offgrid"><div class="bwrap">
         <div class="bhead"><div class="logo"><img src="data:image/jpeg;base64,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" width="30" height="30" style="border-radius:7px;display:block" alt="KS">KS OFFICE</div><button class="mybtn" id="toMe">📍 내 자리로</button></div>
         <div class="arrive" id="arrive"></div>
         <svg id="bld" viewBox="0 0 960 745" xmlns="http://www.w3.org/2000/svg"></svg>
         <div class="bfoot">층을 눌러 자세히 보기 · <a id="playMe">▶ 출근 모션 미리보기</a></div>
       </div>
+      <aside class="spanel">
+        <div class="sp-h"><b>직원 현황</b><span>전체 <em id="spTotal">0</em>명</span></div>
+        <div class="sp-f" id="spFilt">
+          <button data-k="all" class="on">전체 <em></em></button><button data-k="in">근무 중 <em></em></button>
+          <button data-k="absent">출근 전 <em></em></button><button data-k="etc">외근·퇴근 등 <em></em></button>
+        </div>
+        <div class="sp-s"><select id="spTeam"></select><input id="spQ" placeholder="이름 검색"></div>
+        <div class="sp-list" id="spList"></div>
+        <p class="sp-note">출근 전 = 오늘 출근 기록이 없는 상태(결근·지각 아님) · 접속 장소는 최근 15분 내 앱 접속 기준이며 등록된 사무실 인터넷(IP)으로 판단합니다. 실제 위치 확인이 아닙니다.</p>
+      </aside></div>
       <div class="office-top">
         <h2 id="floorTitle">전체 층</h2>
         <div class="occ">지금 출근 <b id="occIn">0</b> / <span id="occAll">0</span>명</div>
@@ -646,6 +676,7 @@ function renderOffice() {
   }
   $("occIn").textContent = all.filter(p => p.state === "in").length; $("occAll").textContent = all.length;
   if (!animBusy) drawBuilding();
+  renderStaffPanel();
   const teams = []; const map = {};
   all.filter(p => !floorSel || floorOf(p) === floorSel).forEach(p => { if (!map[p.team]) { map[p.team] = []; teams.push(p.team); } map[p.team].push(p); });
   $("floorTitle").textContent = floorSel ? FLOORS[floorSel].label + " " + FLOORS[floorSel].name : "전체 층";
@@ -695,8 +726,35 @@ window.removeIp = async ip => {
   try { await rpc("att_admin_office_ip", { p_token: token, p_action: "remove", p_ip: ip }); renderIps(await rpc("att_net_status", { p_token: token })); } catch (e) { toast(e.message); }
 };
 
+// ===== 직원 현황 패널 =====
+let spK = "all";
+function renderStaffPanel() {
+  if (!OFFICE) return;
+  const all = OFFICE.staff, meId = OFFICE.me;
+  const grp = p => p.state === "in" ? "in" : p.state === "absent" ? "absent" : "etc";
+  $("spTotal").textContent = all.length;
+  const cnt = { all: all.length, in: 0, absent: 0, etc: 0 }; all.forEach(p => cnt[grp(p)]++);
+  $("spFilt").querySelectorAll("button").forEach(b => { b.querySelector("em").textContent = cnt[b.dataset.k]; b.classList.toggle("on", b.dataset.k === spK); });
+  const sel = $("spTeam"), cur = sel.value;
+  const teams = [...new Set(all.map(p => p.team))].sort((a, b) => a.localeCompare(b, "ko"));
+  sel.innerHTML = '<option value="">전체 팀</option>' + teams.map(t => `<option ${t === cur ? "selected" : ""}>${esc(t)}</option>`).join("");
+  const q = $("spQ").value.trim();
+  const list = all.filter(p => (spK === "all" || grp(p) === spK) && (!sel.value || p.team === sel.value) && (!q || p.name.includes(q)))
+    .sort((a, b) => (b.id === meId) - (a.id === meId) || floorOf(b) - floorOf(a) || a.sort - b.sort);
+  const pill = p => {
+    if (p.state === "in") return `<span class="sp-pill ${p.status === "지각" ? "late" : "in"}">근무${p.check_in ? " · " + p.check_in : ""}${p.status === "지각" ? " 지각" : ""}</span>`;
+    return `<span class="sp-pill ${p.state}">${{ absent: "출근 전", field: "외근", off: "휴무", left: "퇴근" }[p.state]}</span>`;
+  };
+  const net = p => p.net === "office" ? '<span class="sp-net">📶 퍼스트지점 네트워크</span>' : p.net === "outside" ? '<span class="sp-net out">📶 회사 외 네트워크</span>' : "";
+  $("spList").innerHTML = list.length ? list.map(p => `<div class="sp-it" onclick="showPerson(${p.id})"><div class="av">${avatarSVG(avaOf(p))}</div><div class="bd">
+    <div class="nm"><b>${esc(p.name)}</b><span>${esc(p.position)}${p.id === meId ? " (나)" : ""}</span><i>${FLOORS[floorOf(p)].label}</i></div>
+    <div class="tm">${esc(p.team)}</div><div class="st">${pill(p)}${net(p)}</div></div></div>`).join("") : '<div class="sp-empty">해당하는 직원이 없어요</div>';
+}
+$("spFilt").querySelectorAll("button").forEach(b => b.onclick = () => { spK = b.dataset.k; renderStaffPanel(); });
+$("spTeam").onchange = renderStaffPanel; $("spQ").oninput = renderStaffPanel;
+
 // ===== 빌딩 단면 + 출근 모션 =====
-const FLOORS = { 6: { label: "6F", name: "지점장실" }, 5: { label: "5F", name: "부지점장실" }, 4: { label: "4F", name: "팀장" }, 3: { label: "3F", name: "MP · SCM" }, 2: { label: "2F", name: "CM" }, 1: { label: "1F", name: "내근직" } };
+const FLOORS = { 6: { label: "6F", name: "BM" }, 5: { label: "5F", name: "GM" }, 4: { label: "4F", name: "TL" }, 3: { label: "3F", name: "MP · SCM" }, 2: { label: "2F", name: "CM" }, 1: { label: "1F", name: "내근직" } };
 const TOPF = 6;
 function floorOf(p) {
   if (p.position === "BM") return 6;
