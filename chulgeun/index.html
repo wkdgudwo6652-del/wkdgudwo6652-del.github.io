@@ -45,7 +45,7 @@ label{display:block;font-size:13px;font-weight:600;margin:12px 0 6px}
 .big.in{background:var(--blue)}
 .big.outb{background:var(--navy)}
 .big.done{background:#c9d1dc}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat.lvs{cursor:pointer;background:#ecfdf3}.stat.lvs b{color:#15803d}
 .stat{background:var(--bg);border-radius:12px;padding:12px;text-align:center}
 .stat b{display:block;font-size:20px}
 .stat span{font-size:12px;color:var(--sub)}
@@ -156,13 +156,23 @@ th,td,.pill,.sm{white-space:nowrap}
 .sp-empty{color:#8a8277;text-align:center;padding:24px 0;font-size:14px}
 .sp-note{color:#8a8277;font-size:11.5px;line-height:1.5;margin-top:8px;padding-top:8px;border-top:1px solid #f2ede4}
 
+/* 휴가 */
+.lvcard .lvbig{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}.lvbig span{font-weight:700;font-size:15px;flex:1}
+.lvbig b{font-size:36px;color:#15803d;letter-spacing:-1px}.lvbig em{font-style:normal;font-weight:700;color:#15803d}
+.lvlog{margin-top:10px;font-size:13.5px}.lvlog summary{cursor:pointer;color:var(--blue);font-weight:600}
+.lvrow{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #f0f2f5;font-size:13.5px}.lvrow:last-child{border:0}
+.lvrow .d{font-weight:700;white-space:nowrap}.lvrow .d.p{color:#15803d}.lvrow .d.n{color:#e5484d}
+.lvcost{margin-top:8px;background:#ecfdf3;color:#166534;border-radius:10px;padding:9px 12px;font-size:13.5px;font-weight:600}.lvcost.bad{background:#fff1f1;color:#c92a2a}
+.qbtn{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.qbtn button{background:#ecfdf3;color:#166534;border-radius:9px;padding:8px 12px;font-weight:700;font-size:14px}.qbtn button.m{background:#fff1f1;color:#c92a2a}
+.lvn{font-weight:800;font-size:15px}.lvn.z{color:#a0a8b4}
+
 /* 근무 현황 보드 */
 .binfo{display:flex;gap:10px;background:#eef5ff;border:1px solid #cfe0fb;border-left:4px solid var(--blue);border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.6;color:#2a3a52}
 .row .sp{flex:1}
 .kb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 @media(min-width:1000px){.kb{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:1560px){.kb{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(max-width:560px){.kb{grid-template-columns:1fr}}
-#teamChips{flex-wrap:wrap}#teamChips .chip{white-space:nowrap}
+.chips{flex-wrap:wrap}.chip{white-space:nowrap}
 .kcol{background:#fff;border-radius:14px;border-top:4px solid;padding:10px 8px 8px;min-height:180px;display:flex;flex-direction:column}
 .kcol h4{font-size:14.5px;display:flex;align-items:center;gap:6px;padding:2px 4px 8px}.kcol h4 em{font-style:normal;background:#eef1f5;border-radius:99px;padding:1px 8px;font-size:12px;color:#4b5563}
 .kcol .kl{overflow-y:auto;max-height:430px;display:flex;flex-direction:column;gap:7px}
@@ -279,6 +289,7 @@ table.rec td{vertical-align:top;padding-top:10px;padding-bottom:10px}table.rec s
           <div class="stat"><b id="mDays">0</b><span>출근일</span></div>
           <div class="stat"><b id="mLate">0</b><span>지각</span></div>
           <div class="stat"><b id="mRate">-</b><span>정시출근율</span></div>
+          <div class="stat lvs" onclick="document.querySelector('#nav button[data-t=leave]').click()"><b id="mLeave">-</b><span>남은 휴가</span></div>
         </div>
       </div>
     </div>
@@ -358,16 +369,35 @@ table.rec td{vertical-align:top;padding-top:10px;padding-bottom:10px}table.rec s
 
     <!-- 신청 탭 -->
     <div id="tab-leave" class="hidden">
+      <div class="card lvcard">
+        <div class="lvbig"><span>내 남은 휴가</span><b id="lvBal">-</b><em>일</em></div>
+        <p class="muted">연차는 1일, 오전·오후반차는 0.5일씩 <b>신청할 때 자동 차감</b>되고, 반려되거나 신청을 취소하면 다시 돌아옵니다.</p>
+        <details class="lvlog"><summary>휴가 변동 내역 보기</summary><div id="lvLog"></div></details>
+      </div>
       <div class="card">
         <h3>외근 · 휴무 신청</h3>
         <label>날짜</label><input type="date" id="rDate" class="inp">
         <label>종류</label>
         <select id="rKind" class="inp"><option>외근</option><option>연차</option><option>오전반차</option><option>오후반차</option><option>병가</option><option>기타</option></select>
+        <div class="lvcost hidden" id="rCost"></div>
         <label>사유</label><input id="rReason" class="inp" placeholder="예) 고객 출고 미팅 (부평)">
         <button class="btn" id="rBtn">신청하기</button>
         <p class="muted" style="margin-top:10px">외근이 승인되면 그날은 지점 밖에서도 출근 체크가 됩니다.</p>
       </div>
       <div class="card"><h3>내 신청 내역</h3><div id="rList"></div></div>
+    </div>
+
+    <!-- 휴가 관리 탭 -->
+    <div id="tab-lv" class="hidden">
+      <div class="card">
+        <div class="row" style="margin-bottom:12px"><h3 style="flex:1;margin:0">🌴 직원별 휴가 현황</h3>
+          <input id="lvQ" class="inp" placeholder="이름 검색" style="flex:0 0 150px;padding:9px 12px"></div>
+        <div class="chips" id="lvChips"></div>
+        <p class="muted" id="lvSum" style="margin-bottom:8px"></p>
+        <div class="tw"><table><thead><tr><th>이름</th><th class="hide-m">팀</th><th class="num">남은 휴가</th><th class="num hide-m">올해 사용</th><th></th></tr></thead>
+        <tbody id="lvBody"></tbody></table></div>
+      </div>
+      <div class="card"><h3>휴가 변경 내역</h3><div id="lvHist"></div></div>
     </div>
 
     <!-- 관리 탭 -->
@@ -438,6 +468,7 @@ table.rec td{vertical-align:top;padding-top:10px;padding-bottom:10px}table.rec s
     <button data-t="leave" data-name="외근·휴무 신청"><span class="ic">📝</span>외근·휴무 신청</button>
     <div class="sgrp" id="navAdminGrp" style="display:none">관리</div>
     <button data-t="admin" data-name="근무 현황" id="navAdmin" class="hidden"><span class="ic">📊</span>근무 현황</button>
+    <button data-t="lv" data-name="휴가 관리" id="navLv" class="hidden"><span class="ic">🌴</span>휴가 관리</button>
   </aside>
 </section>
 
@@ -473,6 +504,21 @@ table.rec td{vertical-align:top;padding-top:10px;padding-bottom:10px}table.rec s
     <button class="btn" id="evSave">저장</button>
     <button class="btn gray" id="evDel" style="color:var(--late)">삭제</button>
     <button class="btn gray" id="evClose">닫기</button>
+  </div>
+</section>
+
+<!-- 휴가 조정 -->
+<section id="lvModal" class="modal hidden">
+  <div class="sheet">
+    <h3 style="font-size:18px" id="lvmT">휴가 추가</h3>
+    <p class="muted" id="lvmCur"></p>
+    <label>추가 / 차감할 일수</label>
+    <div class="qbtn" id="lvQuick"><button data-d="0.5">+0.5</button><button data-d="1">+1</button><button data-d="2">+2</button><button data-d="5">+5</button><button data-d="-0.5" class="m">−0.5</button><button data-d="-1" class="m">−1</button></div>
+    <input id="lvD" class="inp" type="number" step="0.5" placeholder="예) 1 또는 -0.5">
+    <div class="lvcost" id="lvPrev"></div>
+    <label>사유</label><input id="lvR" class="inp" placeholder="예) 12월 실적 포상 휴가 / 오입력 정정">
+    <button class="btn" id="lvSave">저장</button>
+    <button class="btn gray" id="lvClose">닫기</button>
   </div>
 </section>
 
@@ -564,6 +610,7 @@ async function boot() {
   $("whoName").textContent = `${ME.team} · ${ME.position} ${ME.name}`;
   if (ME.must_change_pin) $("pinModal").classList.remove("hidden");
   if (ME.role !== "staff") { $("navAdmin").classList.remove("hidden"); $("navAdminGrp").style.display = ""; }
+  if (ME.leave_mgr) { $("navLv").classList.remove("hidden"); $("navAdminGrp").style.display = ""; }
   if (ME.role !== "admin") $("setTabBtn").classList.add("hidden");
   const n = kst();
   $("hMonth").value = ym(n); $("aMonth").value = ym(n); $("aDate").value = ymd(n); $("rDate").value = ymd(n);
@@ -587,6 +634,8 @@ async function loadMe() {
   $("cStatus").innerHTML = st;
   rpc("att_net_status", { p_token: token }).then(n => { if (n.office && ["in", "back"].includes($("inBtn").dataset.mode)) $("gpsInfo").textContent = "🏢 사무실 네트워크 연결됨 · 위치 권한 없이 바로 출근돼요"; }).catch(() => {});
   const m = d.month; $("mDays").textContent = m.days; $("mLate").textContent = m.late;
+  $("mLeave").textContent = fmtD(ME.leave_balance); $("lvBal").textContent = fmtD(ME.leave_balance); renderCost();
+  $("lvLog").innerHTML = (d.leave_log || []).length ? d.leave_log.map(g => `<div class="lvrow"><span><span class="muted">${g.at}</span> ${esc(g.reason || "")}</span><span class="d ${g.delta > 0 ? "p" : "n"}">${g.delta > 0 ? "+" : ""}${fmtD(g.delta)}일 → ${fmtD(g.balance_after)}일</span></div>`).join("") : '<p class="muted">내역이 없습니다</p>';
   $("mRate").textContent = m.days ? Math.round((m.days - m.late) / m.days * 100) + "%" : "-";
 }
 setInterval(() => { const n = kst(); $("cTime").textContent = `${pad(n.getHours())}:${pad(n.getMinutes())}:${pad(n.getSeconds())}`;
@@ -625,10 +674,10 @@ const sideOpen = o => { $("nav").classList.toggle("open", o); $("sideDim").class
 $("menuBtn").onclick = () => sideOpen(true); $("sideDim").onclick = () => sideOpen(false);
 document.querySelectorAll("#nav button").forEach(b => b.onclick = () => {
   document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("on", x === b));
-  ["home", "office", "cal", "history", "leave", "admin"].forEach(t => $("tab-" + t).classList.toggle("hidden", t !== b.dataset.t));
+  ["home", "office", "cal", "history", "leave", "admin", "lv"].forEach(t => $("tab-" + t).classList.toggle("hidden", t !== b.dataset.t));
   $("pgTitle").textContent = b.dataset.name; sideOpen(false);
   window.scrollTo(0, 0);
-  ({ home: loadMe, office: loadOffice, cal: loadCal, history: loadHistory, leave: loadHistory, admin: loadAdmin })[b.dataset.t]().catch(e => toast(e.message));
+  ({ home: loadMe, office: loadOffice, cal: loadCal, history: loadHistory, leave: async () => { await loadMe(); await loadHistory(); }, admin: loadAdmin, lv: loadLv })[b.dataset.t]().catch(e => toast(e.message));
 });
 try { $("sideLogo").src = document.querySelector(".bhead .logo img").src; } catch (e) {}
 
@@ -644,8 +693,9 @@ async function loadHistory() {
 $("hMonth").onchange = () => loadHistory().catch(e => toast(e.message));
 window.cancelLeave = async id => { try { await rpc("att_cancel_leave", { p_token: token, p_id: id }); toast("취소되었습니다"); loadHistory(); } catch (e) { toast(e.message); } };
 $("rBtn").onclick = async () => {
-  try { await rpc("att_request_leave", { p_token: token, p_date: $("rDate").value, p_kind: $("rKind").value, p_reason: $("rReason").value });
-    toast(ME.role === "admin" ? "등록되었습니다" : "신청되었습니다. 팀장 승인 후 반영됩니다."); $("rReason").value = ""; loadHistory(); }
+  try { const r = await rpc("att_request_leave", { p_token: token, p_date: $("rDate").value, p_kind: $("rKind").value, p_reason: $("rReason").value });
+    toast((ME.role === "admin" ? "등록되었습니다" : "신청되었습니다. 팀장 승인 후 반영됩니다.") + (r && r.used > 0 ? ` (휴가 ${fmtD(r.used)}일 차감 · 남은 ${fmtD(r.balance)}일)` : ""), 3600);
+    $("rReason").value = ""; await loadMe(); loadHistory(); }
   catch (e) { toast(e.message); }
 };
 
@@ -879,6 +929,51 @@ function renderStaffPanel() {
 }
 $("spFilt").querySelectorAll("button").forEach(b => b.onclick = () => { spK = b.dataset.k; renderStaffPanel(); });
 $("spTeam").onchange = renderStaffPanel; $("spQ").oninput = renderStaffPanel;
+
+// ===== 휴가 =====
+const fmtD = n => n == null ? "-" : String(+(+n).toFixed(1));
+const LCOST = { "연차": 1, "오전반차": 0.5, "오후반차": 0.5 };
+function renderCost() {
+  const c = LCOST[$("rKind").value], el = $("rCost");
+  if (!c || !ME) { el.classList.add("hidden"); return; }
+  const left = +ME.leave_balance - c; el.classList.remove("hidden"); el.classList.toggle("bad", left < 0);
+  el.textContent = left < 0 ? `⚠ 남은 휴가(${fmtD(ME.leave_balance)}일)가 부족해 ${$("rKind").value}를 신청할 수 없어요. 매니저에게 문의해 주세요.` : `🌴 신청하면 ${fmtD(c)}일 차감 → 남은 휴가 ${fmtD(left)}일`;
+}
+$("rKind").onchange = renderCost;
+let LV = null, lvTeam = "전체", lvTarget = null;
+async function loadLv() { LV = await rpc("att_leave_admin", { p_token: token }); renderLv(); }
+function renderLv() {
+  chips($("lvChips"), LV.staff, lvTeam, t => { lvTeam = t; renderLv(); });
+  const q = $("lvQ").value.trim();
+  const rows = LV.staff.filter(p => (lvTeam === "전체" || p.team === lvTeam) && (!q || p.name.includes(q)));
+  const tot = rows.reduce((a, p) => a + +p.leave_balance, 0);
+  $("lvSum").textContent = `${rows.length}명 · 남은 휴가 합계 ${fmtD(tot)}일 · 휴가 있는 인원 ${rows.filter(p => +p.leave_balance > 0).length}명`;
+  $("lvBody").innerHTML = rows.map(p => `<tr><td><b>${esc(p.name)}</b> <span class="muted">${esc(p.position)}</span></td><td class="muted hide-m">${esc(p.team)}</td>
+    <td class="num"><span class="lvn ${+p.leave_balance ? "" : "z"}">${fmtD(p.leave_balance)}</span>일</td><td class="num muted hide-m">${fmtD(p.used_year)}일</td>
+    <td class="num"><button class="sm g" onclick="openLv(${p.id})">추가·차감</button></td></tr>`).join("");
+  $("lvHist").innerHTML = LV.log.length ? LV.log.map(g => `<div class="lvrow"><span><span class="muted">${g.at}</span> <b>${esc(g.name)}</b> <span class="muted">${esc(g.team)}</span> · ${esc(g.reason || "")}${g.by_name ? ` <span class="muted">(처리: ${esc(g.by_name)})</span>` : ""}</span>
+    <span class="d ${g.delta > 0 ? "p" : "n"}">${g.delta > 0 ? "+" : ""}${fmtD(g.delta)}일 → ${fmtD(g.balance_after)}일</span></div>`).join("") : '<p class="muted">아직 변경 내역이 없습니다</p>';
+}
+$("lvQ").oninput = () => LV && renderLv();
+function lvPreview() {
+  const d = +$("lvD").value, cur = +lvTarget.leave_balance, el = $("lvPrev");
+  if (!d) { el.textContent = "일수를 입력하거나 버튼을 눌러주세요"; el.classList.remove("bad"); return; }
+  const n = cur + d; el.classList.toggle("bad", n < 0 || d * 2 !== Math.round(d * 2));
+  el.textContent = d * 2 !== Math.round(d * 2) ? "0.5일 단위로 입력해 주세요" : n < 0 ? `0일보다 적어질 수 없어요 (현재 ${fmtD(cur)}일)` : `${fmtD(cur)}일 → ${fmtD(n)}일 (${d > 0 ? "+" : ""}${fmtD(d)}일)`;
+}
+window.openLv = id => {
+  lvTarget = LV.staff.find(p => p.id === id); $("lvmT").textContent = `${lvTarget.name} 휴가 추가·차감`;
+  $("lvmCur").textContent = `${lvTarget.team} · ${lvTarget.position} · 현재 남은 휴가 ${fmtD(lvTarget.leave_balance)}일`;
+  $("lvD").value = ""; $("lvR").value = ""; lvPreview(); $("lvModal").classList.remove("hidden");
+};
+$("lvQuick").querySelectorAll("button").forEach(b => b.onclick = () => { $("lvD").value = (+$("lvD").value || 0) + +b.dataset.d; lvPreview(); });
+$("lvD").oninput = lvPreview;
+$("lvClose").onclick = () => $("lvModal").classList.add("hidden");
+$("lvSave").onclick = async () => {
+  try { const r = await rpc("att_leave_adjust", { p_token: token, p_staff: lvTarget.id, p_delta: +$("lvD").value, p_reason: $("lvR").value });
+    $("lvModal").classList.add("hidden"); toast(`${lvTarget.name} 남은 휴가 ${fmtD(r.balance)}일로 저장했어요`); loadLv(); if (lvTarget.id === ME.id) loadMe(); }
+  catch (e) { toast(e.message); }
+};
 
 // ===== 근무 현황 보드 =====
 let BOARD = null, bTimer = null, fixDate = null;
