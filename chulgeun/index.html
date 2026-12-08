@@ -186,10 +186,6 @@ th,td,.pill,.sm{white-space:nowrap}
 .ibi .tg{font-size:11.5px;font-weight:700;border-radius:99px;padding:2px 9px;white-space:nowrap}
 .tg.sent{background:#e7f0ff;color:#1f5fcc}.tg.read{background:#e3f6eb;color:#15803d}.tg.none{background:#f1f3f6;color:#8a94a3}.tg.lv{background:#f3eefe;color:#6d28d9}
 
-/* BM 오라 */
-@keyframes auraPulse{0%,100%{opacity:.55}50%{opacity:1}}
-#bld .aura{animation:auraPulse 2.4s ease-in-out infinite}
-
 /* 알림 */
 .hright{display:flex;align-items:center;gap:12px}.bellw{position:relative}
 .bell{background:#f2f4f7;border-radius:50%;width:38px;height:38px;font-size:18px;position:relative;line-height:38px;padding:0}
@@ -671,6 +667,7 @@ table.rec td{vertical-align:top;padding-top:10px;padding-bottom:10px}table.rec s
     <label>피부</label><div class="opt" id="oSkin"></div>
     <label>헤어</label><div class="opt" id="oHair"></div>
     <label>헤어 색</label><div class="opt" id="oHc"></div>
+    <label>옷 스타일</label><div class="opt" id="oOut"></div>
     <label>옷 색</label><div class="opt" id="oShirt"></div>
     <label>소품</label><div class="opt" id="oAcc"></div>
     <button class="btn" id="avaSave">저장</button>
@@ -951,49 +948,35 @@ $("setRadius").onclick = async () => {
 const SKINS = ["#ffdcc2", "#f6c9a4", "#e0a97f", "#b97d55"];
 const HCS = ["#2b2222", "#5a3825", "#8a5a2b", "#c9a04a", "#7b8594", "#b0413e", "#3b4fa0"];
 const SHIRTS = ["#1f6feb", "#0f2a4a", "#12a150", "#e5484d", "#f59f00", "#7c5cff", "#ffffff", "#2b3440", "#e86fb0"];
-const HAIRS = ["짧은", "삐죽", "긴", "단발", "숏컷", "포니"];
-const ACCS = ["없음", "안경", "모자", "헤드셋", "넥타이"];
+const HAIRS = ["짧은", "삐죽", "긴", "단발", "숏컷", "포니", "올백"];
+const ACCS = ["없음", "안경", "모자", "헤드셋", "넥타이", "선글라스", "왕관"];
+const OUTS = ["기본", "정장", "정장·골드타이", "셔츠·타이"];
 function hash(n) { let x = (n * 2654435761) >>> 0; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (x >>> 0); }; }
 function defAva(id) { const r = hash(id + 7); return { s: r() % 4, h: r() % 6, hc: r() % 5, sh: r() % SHIRTS.length, a: [0, 0, 1, 4, 0, 3][r() % 6] }; }
-function avaOf(p) { const d = defAva(p.id); const a = p.avatar || {}; return { ...d, ...a, boss: p.position === "BM" }; }
-// BM 전용 캐릭터: 네이비 스리피스 수트 · 골드 타이 · 선글라스 · 왕관
-function bossSVG(skin, hc) {
-  const R = [], px = (x, y, w, h, c) => R.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`);
-  const suit = "#15213b", suitHi = "#2a3c63", gold = "#f2c14e", goldD = "#b8860b", shade = "#0b0d12";
-  // 수트 몸통 + 어깨
-  px(2, 12, 12, 4, suit); px(1, 13, 1, 3, suit); px(14, 13, 1, 3, suit);
-  px(3, 12, 2, 1, suitHi); px(11, 12, 2, 1, suitHi);
-  // 셔츠 V + 골드 타이
-  px(6, 11, 4, 1, skin); px(6, 12, 4, 1, "#ffffff"); px(7, 13, 2, 1, "#ffffff");
-  px(7, 12, 2, 1, gold); px(7, 13, 2, 2, goldD); px(7, 15, 2, 1, gold);
-  // 라펠 + 포켓치프 + 골드 배지
-  px(5, 12, 1, 3, suitHi); px(10, 12, 1, 3, suitHi);
-  px(3, 13, 2, 1, "#ffffff"); px(11, 13, 1, 1, gold); px(12, 14, 1, 1, gold);
-  // 얼굴
-  px(4, 3, 8, 8, skin); px(3, 6, 1, 2, skin); px(12, 6, 1, 2, skin);
-  // 각진 턱 그림자
-  px(4, 10, 8, 1, "rgba(0,0,0,.08)");
-  // 올백 헤어 + 하이라이트
-  px(4, 2, 8, 2, hc); px(3, 3, 1, 3, hc); px(12, 3, 1, 3, hc); px(4, 4, 1, 1, hc); px(11, 4, 1, 1, hc);
-  px(6, 2, 4, 1, "rgba(255,255,255,.28)");
-  // 선글라스 + 반짝
-  px(4, 6, 3, 2, shade); px(9, 6, 3, 2, shade); px(7, 6, 2, 1, shade); px(3, 6, 1, 1, shade); px(12, 6, 1, 1, shade);
-  px(5, 6, 1, 1, "#8fb4e8"); px(10, 6, 1, 1, "#8fb4e8");
-  // 여유있는 미소
-  px(7, 9, 2, 1, "#a6534a"); px(9, 8, 1, 1, "#a6534a");
-  // 왕관
-  px(5, 1, 6, 1, gold); px(5, 0, 1, 1, gold); px(7, 0, 2, 1, gold); px(10, 0, 1, 1, gold); px(7, 1, 2, 1, "#e5484d");
-  return `<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">${R.join("")}</svg>`;
-}
+function avaOf(p) { const d = defAva(p.id); const a = p.avatar || {}; return { ...d, ...a }; }
 function avatarSVG(a) {
   const R = [], px = (x, y, w, h, c) => R.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`);
   const skin = SKINS[a.s] || SKINS[0], hc = HCS[a.hc] || HCS[0], sh = SHIRTS[a.sh] || SHIRTS[0];
   const dark = "#1b2430";
-  if (a.boss) return bossSVG(skin, hc);
   // 몸
-  px(3, 12, 10, 4, sh); px(2, 13, 1, 3, sh); px(13, 13, 1, 3, sh);
-  px(6, 11, 4, 1, skin); px(7, 12, 2, 1, skin);
-  if (a.a === 4) { px(7, 12, 2, 1, "#ffffff"); px(7, 13, 2, 3, "#e5484d"); }
+  const o = a.o || 0;
+  if (o === 1 || o === 2) { // 정장: 옷 색 = 재킷 색
+    const jk = sh === "#ffffff" ? "#2b3440" : sh, tie = o === 2 ? "#f2c14e" : "#e5484d", tieD = o === 2 ? "#c9971c" : "#b8323a";
+    px(2, 12, 12, 4, jk); px(1, 13, 1, 3, jk); px(14, 13, 1, 3, jk);
+    px(3, 12, 2, 1, "rgba(255,255,255,.14)"); px(11, 12, 2, 1, "rgba(255,255,255,.14)");
+    px(6, 11, 4, 1, skin); px(6, 12, 4, 1, "#ffffff"); px(7, 13, 2, 1, "#ffffff");
+    px(7, 12, 2, 1, tie); px(7, 13, 2, 2, tieD); px(7, 15, 2, 1, tie);
+    px(5, 12, 1, 3, "rgba(255,255,255,.18)"); px(10, 12, 1, 3, "rgba(255,255,255,.18)");
+    px(3, 13, 2, 1, "#ffffff"); if (o === 2) px(11, 13, 1, 1, "#f2c14e");
+  } else if (o === 3) { // 셔츠 + 넥타이 (옷 색 = 넥타이 색)
+    px(3, 12, 10, 4, "#f4f6f9"); px(2, 13, 1, 3, "#f4f6f9"); px(13, 13, 1, 3, "#f4f6f9");
+    px(6, 11, 4, 1, skin); px(6, 12, 1, 1, "#dfe4ea"); px(9, 12, 1, 1, "#dfe4ea");
+    const tc = sh === "#ffffff" ? "#0f2a4a" : sh; px(7, 12, 2, 1, tc); px(7, 13, 2, 3, tc);
+  } else {
+    px(3, 12, 10, 4, sh); px(2, 13, 1, 3, sh); px(13, 13, 1, 3, sh);
+    px(6, 11, 4, 1, skin); px(7, 12, 2, 1, skin);
+  }
+  if (a.a === 4 && !o) { px(7, 12, 2, 1, "#ffffff"); px(7, 13, 2, 3, "#e5484d"); }
   // 긴머리 뒷부분
   if (a.h === 2) { px(3, 4, 2, 8, hc); px(11, 4, 2, 8, hc); }
   if (a.h === 3) { px(3, 4, 1, 6, hc); px(12, 4, 1, 6, hc); }
@@ -1009,9 +992,12 @@ function avatarSVG(a) {
   if (a.h === 3) { px(3, 2, 10, 2, hc); px(3, 4, 4, 1, hc); px(9, 4, 4, 1, hc); }
   if (a.h === 4) { px(4, 2, 8, 1, hc); px(4, 3, 1, 2, hc); px(11, 3, 1, 2, hc); }
   if (a.h === 5) { px(4, 2, 8, 2, hc); px(4, 4, 1, 2, hc); px(11, 4, 1, 2, hc); px(12, 3, 2, 2, hc); px(13, 5, 1, 4, hc); }
+  if (a.h === 6) { px(4, 2, 8, 2, hc); px(3, 3, 1, 3, hc); px(12, 3, 1, 3, hc); px(4, 4, 1, 1, hc); px(11, 4, 1, 1, hc); px(6, 2, 4, 1, "rgba(255,255,255,.28)"); }
   // 소품
   if (a.a === 1) { px(5, 6, 3, 1, dark); px(8, 6, 3, 1, dark); px(5, 7, 1, 1, dark); px(7, 7, 1, 1, dark); px(8, 7, 1, 1, dark); px(10, 7, 1, 1, dark); px(6, 7, 1, 1, "#9cc3ff"); px(9, 7, 1, 1, "#9cc3ff"); }
   if (a.a === 2) { px(3, 1, 10, 3, sh === "#ffffff" ? "#0f2a4a" : sh); px(2, 4, 6, 1, sh === "#ffffff" ? "#0f2a4a" : sh); px(7, 2, 2, 1, "#ffffff"); }
+  if (a.a === 5) { const g = "#0b0d12"; px(4, 6, 3, 2, g); px(9, 6, 3, 2, g); px(7, 6, 2, 1, g); px(3, 6, 1, 1, g); px(12, 6, 1, 1, g); px(5, 6, 1, 1, "#8fb4e8"); px(10, 6, 1, 1, "#8fb4e8"); }
+  if (a.a === 6) { const g = "#f2c14e"; px(5, 1, 6, 1, g); px(5, 0, 1, 1, g); px(7, 0, 2, 1, g); px(10, 0, 1, 1, g); px(7, 1, 2, 1, "#e5484d"); }
   if (a.a === 3) { px(4, 1, 8, 1, dark); px(3, 2, 1, 4, dark); px(12, 2, 1, 4, dark); px(2, 5, 2, 3, "#3b4252"); px(12, 5, 2, 3, "#3b4252"); px(4, 9, 2, 1, dark); }
   return `<svg viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">${R.join("")}</svg>`;
 }
@@ -1065,7 +1051,7 @@ function renderAvaEditor() {
   $("avaPrev").innerHTML = `<div style="width:120px;height:120px;margin:0 auto;background:#eef3fb;border-radius:18px">${avatarSVG(AVA)}</div>`;
   const opt = (el, n, key, label) => { $(el).innerHTML = Array.from({ length: n }, (_, i) => `<button class="${AVA[key] === i ? "on" : ""} ${label ? "" : "sw"}" data-i="${i}" style="${label ? "" : `background:${[SKINS, HCS, SHIRTS][["s", "hc", "sh"].indexOf(key)][i]}`}">${label ? label[i] : ""}</button>`).join("");
     $(el).querySelectorAll("button").forEach(b => b.onclick = () => { AVA[key] = +b.dataset.i; renderAvaEditor(); }); };
-  opt("oSkin", SKINS.length, "s"); opt("oHair", HAIRS.length, "h", HAIRS); opt("oHc", HCS.length, "hc"); opt("oShirt", SHIRTS.length, "sh"); opt("oAcc", ACCS.length, "a", ACCS);
+  opt("oSkin", SKINS.length, "s"); opt("oHair", HAIRS.length, "h", HAIRS); opt("oHc", HCS.length, "hc"); opt("oOut", OUTS.length, "o", OUTS); opt("oShirt", SHIRTS.length, "sh"); opt("oAcc", ACCS.length, "a", ACCS);
 }
 $("editAva").onclick = () => { const me = OFFICE.staff.find(p => p.id === OFFICE.me); AVA = avaOf(me); renderAvaEditor(); $("avaModal").classList.remove("hidden"); };
 $("avaClose").onclick = () => $("avaModal").classList.add("hidden");
@@ -1532,7 +1518,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 function deskPos(f) {
   const ms = OFFICE.staff.filter(p => floorOf(p) === f).sort((a, b) => (a.team > b.team ? 1 : a.team < b.team ? -1 : a.sort - b.sort));
   const rows = ms.length > 36 ? 3 : ms.length > 12 ? 2 : 1, per = Math.ceil(ms.length / rows);
-  const left = B.x0 + (f === 1 ? 300 : 80), size = f === TOPF ? 38 : rows === 3 ? 16 : rows === 2 ? 18 : 26;
+  const left = B.x0 + (f === 1 ? 300 : 80), size = rows === 3 ? 16 : rows === 2 ? 18 : 26;
   const pos = {};
   ms.forEach((p, i) => {
     const r = Math.floor(i / per), c = i % per;
@@ -1546,54 +1532,12 @@ function deskPos(f) {
   return { ms, pos };
 }
 function miniAva(p, x, y, s, extra = "") { return avatarSVG(avaOf(p)).replace("<svg ", `<svg x="${x - s / 2}" y="${y - s}" width="${s}" height="${s}" ${extra} `); }
-function execDesk(x, y, s) {
-  const w = s * 1.9;
-  return `<polygon points="${x - w / 2},${y} ${x + w / 2},${y} ${x + w / 2 + 9},${y - 8} ${x - w / 2 + 9},${y - 8}" fill="url(#exwood)"/>
-    <rect x="${x - w / 2}" y="${y}" width="${w}" height="9" fill="#2c160a"/><rect x="${x - w / 2}" y="${y}" width="${w}" height="1.6" fill="#f2c14e"/>
-    <rect x="${x - 15}" y="${y + 2.5}" width="30" height="5" rx="1" fill="#f2c14e"/><text x="${x}" y="${y + 6.6}" font-size="4.6" font-weight="900" text-anchor="middle" fill="#3a1d0e">BRANCH MANAGER</text>
-    <rect x="${x + w / 2 - 12}" y="${y - 9}" width="6" height="4" fill="#e9e3d6"/><rect x="${x - w / 2 + 6}" y="${y - 10}" width="3" height="5" fill="#f2c14e"/>`;
-}
-function execChair(x, y) {
-  return `<rect x="${x - 8}" y="${y - 22}" width="16" height="16" rx="4" fill="#1b1b1f"/><rect x="${x - 6}" y="${y - 20}" width="12" height="2" rx="1" fill="#3a3a44"/>`;
-}
-function execRoom(y, top) {
-  const { x0, x1, dx, dy } = B, fy = y + dy;
-  const at = (x, t) => [x + dx * t, y + dy * t];
-  let o = "";
-  // 레드 카펫 (골드 테두리)
-  const cx = (x0 + x1) / 2 + dx * 0.5;
-  o += `<polygon points="${cx - 120},${y - 2} ${cx + 80},${y - 2} ${cx + 80 + dx * 0.55},${y + dy * 0.55} ${cx - 120 + dx * 0.55},${y + dy * 0.55}" fill="#9b1c2c" opacity=".88"/>`;
-  o += `<polygon points="${cx - 114},${y - 5} ${cx + 74},${y - 5} ${cx + 74 + dx * 0.5},${y + dy * 0.5 - 2} ${cx - 114 + dx * 0.5},${y + dy * 0.5 - 2}" fill="none" stroke="#f2c14e" stroke-width="1.4" opacity=".9"/>`;
-  // 뒷벽 하단 책장
-  const bx = x0 + dx + 62;
-  o += `<rect x="${bx}" y="${fy - 19}" width="86" height="19" fill="#4a2a16"/><rect x="${bx + 2}" y="${fy - 17}" width="82" height="15" fill="#2c180b"/>`;
-  ["#c0392b", "#2e86de", "#f2c14e", "#16a085", "#8e44ad", "#e67e22", "#ecf0f1", "#c0392b", "#2e86de", "#f2c14e", "#16a085"].forEach((c, k) => o += `<rect x="${bx + 4 + k * 7.3}" y="${fy - 15 + (k % 3)}" width="5.5" height="${12 - (k % 3)}" fill="${c}"/>`);
-  // 트로피 진열대
-  [[x1 - 150, 0.78], [x1 - 122, 0.78]].forEach(([tx, t], i) => {
-    const [qx, qy] = at(tx, t);
-    o += `<polygon points="${qx - 10},${qy} ${qx + 10},${qy} ${qx + 13},${qy - 3} ${qx - 7},${qy - 3}" fill="#2c160a"/><rect x="${qx - 10}" y="${qy}" width="20" height="9" fill="#3a1d0e"/><rect x="${qx - 10}" y="${qy}" width="20" height="1.4" fill="#f2c14e"/>`;
-    const h = i ? 13 : 17;
-    o += `<path d="M${qx - 6} ${qy - 3 - h} h12 v4 a6 6 0 0 1 -12 0z" fill="#f2c14e"/><path d="M${qx - 6} ${qy - 1 - h} h-3 v3 h3 M${qx + 6} ${qy - 1 - h} h3 v3 h-3" stroke="#d4a017" stroke-width="1.4" fill="none"/>
-      <rect x="${qx - 1.2}" y="${qy - 9}" width="2.4" height="4" fill="#d4a017"/><rect x="${qx - 4.5}" y="${qy - 5}" width="9" height="2.4" fill="#b8860b"/><rect x="${qx - 4}" y="${qy - 2 - h}" width="2" height="3" fill="#fff3c4" opacity=".8"/>`;
-  });
-  // No.1 깃발
-  const [fx, fyy] = at(x0 + 128, 0.35);
-  o += `<rect x="${fx}" y="${fyy - 30}" width="2" height="30" fill="#8a6a2e"/><circle cx="${fx + 1}" cy="${fyy - 31}" r="2.2" fill="#f2c14e"/>
-    <path d="M${fx + 2} ${fyy - 29} h30 l-5 6 l5 6 h-30z" fill="#15213b"/><text x="${fx + 15}" y="${fyy - 20}" font-size="6.4" font-weight="900" text-anchor="middle" fill="#f2c14e">No.1</text>
-    <ellipse cx="${fx + 1}" cy="${fyy}" rx="5" ry="1.6" fill="#000" opacity=".2"/>`;
-  // 화분
-  const [px, py] = at(x1 - 36, 0.15);
-  o += `<rect x="${px - 6}" y="${py - 8}" width="12" height="9" fill="#d9d2c3"/><circle cx="${px}" cy="${py - 16}" r="9" fill="#3f8f4a"/><circle cx="${px - 6}" cy="${py - 12}" r="6" fill="#56a85f"/><circle cx="${px + 6}" cy="${py - 13}" r="6" fill="#2f7a3a"/>`;
-  return o;
-}
 function deskSVG(x, y, w) {
   return `<polygon points="${x - w / 2},${y} ${x + w / 2},${y} ${x + w / 2 + 6},${y - 5} ${x - w / 2 + 6},${y - 5}" fill="#8b5e3c"/><rect x="${x - w / 2}" y="${y}" width="${w}" height="4" fill="#5d3c24"/>`;
 }
 function drawBuilding() {
   const { x0, x1, dx, dy, H } = B; let o = "";
   o += `<defs><linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9c9a1"/><stop offset="1" stop-color="#d4a877"/></linearGradient>
-    <radialGradient id="aura"><stop offset="0" stop-color="#ffe08a" stop-opacity=".85"/><stop offset=".6" stop-color="#f2c14e" stop-opacity=".25"/><stop offset="1" stop-color="#f2c14e" stop-opacity="0"/></radialGradient>
-    <linearGradient id="exwood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a2e17"/><stop offset="1" stop-color="#3a1d0e"/></linearGradient>
     <linearGradient id="side" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f3e3c8"/><stop offset="1" stop-color="#e3c9a0"/></linearGradient></defs>`;
   // 지면
   o += `<polygon points="${x0 - 70},${B.base + 26} ${x1 + 40},${B.base + 26} ${x1 + dx + 90},${B.base + dy - 4} ${x0 + dx - 40},${B.base + dy - 4}" fill="#e6dccb"/>`;
@@ -1613,17 +1557,13 @@ function drawBuilding() {
       o += `<polygon points="${x0 + 120},${y - 8} ${x0 + 220},${y - 8} ${x0 + 232},${y - 16} ${x0 + 132},${y - 16}" fill="#f7f1e6" stroke="#d8c8ac"/><rect x="${x0 + 120}" y="${y - 8}" width="100" height="8" fill="#e7dcc8"/>`;
       o += `<rect x="${x1 - 60}" y="${y - 3}" width="54" height="3" fill="#c9a66b"/>`;
     }
-    // 6F 지점장실 꾸미기: 레드카펫 · 책장 · 트로피 · 화분
-    if (f === TOPF) o += execRoom(y, top);
     // 책상 + 캐릭터 (뒤 행부터)
     const order = [...ms].sort((a, b) => pos[a.id].r - pos[b.id].r);
     order.forEach(p => {
       const d = pos[p.id], here = p.state === "in";
-      const boss = p.position === "BM";
-      if (here && boss) o += `<ellipse cx="${d.x}" cy="${d.y - d.s / 2}" rx="${d.s * 0.62}" ry="${d.s * 0.62}" fill="url(#aura)" class="aura"/>`;
-      if (here) o += `<g class="ch" data-id="${p.id}" onclick="showPerson(${p.id})">${miniAva(p, d.x, d.y - (boss ? 7 : 2), d.s)}${p.status === "지각" ? `<circle cx="${d.x + d.s / 2 - 2}" cy="${d.y - d.s}" r="3" fill="#e5484d"/>` : ""}${p.id === OFFICE.me ? `<circle id="meRing" cx="${d.x}" cy="${d.y - d.s / 2}" r="${d.s * 0.75}" fill="none" stroke="#1f6feb" stroke-width="2" opacity="0"/>` : ""}</g>`;
-      else o += boss ? execChair(d.x, d.y) : `<rect x="${d.x - 4}" y="${d.y - 10}" width="8" height="7" rx="1.5" fill="#3b3b3b" opacity=".75"/>`;
-      o += boss ? execDesk(d.x, d.y, d.s) : deskSVG(d.x, d.y, d.s * 0.95);
+      if (here) o += `<g class="ch" data-id="${p.id}" onclick="showPerson(${p.id})">${miniAva(p, d.x, d.y - 2, d.s)}${p.status === "지각" ? `<circle cx="${d.x + d.s / 2 - 2}" cy="${d.y - d.s}" r="3" fill="#e5484d"/>` : ""}${p.id === OFFICE.me ? `<circle id="meRing" cx="${d.x}" cy="${d.y - d.s / 2}" r="${d.s * 0.75}" fill="none" stroke="#1f6feb" stroke-width="2" opacity="0"/>` : ""}</g>`;
+      else o += `<rect x="${d.x - 4}" y="${d.y - 10}" width="8" height="7" rx="1.5" fill="#3b3b3b" opacity=".75"/>`;
+      o += deskSVG(d.x, d.y, d.s * 0.95);
     });
     // 유리벽 + 측벽 + 슬래브
     o += `<polygon points="${x0},${y} ${x0 + dx},${y + dy} ${x0 + dx},${top + dy} ${x0},${top}" fill="#b9cfdc" opacity=".45"/><line x1="${x0}" y1="${y}" x2="${x0}" y2="${top}" stroke="#9fb6c4"/>`;
