@@ -265,12 +265,19 @@ nav button.on{color:var(--blue)}
       <div id="a-set" class="hidden">
         <div class="card">
           <h3>지점 위치 설정</h3>
-          <p class="muted">지점 사무실 안에서 아래 버튼을 누르면 현재 위치가 출근 기준점으로 저장됩니다.</p>
+          <p class="muted">휴대폰 GPS 출근용. 지점 사무실 안에서 휴대폰으로 아래 버튼을 누르면 현재 위치가 출근 기준점으로 저장됩니다.</p>
           <div id="curLoc" class="muted" style="margin:10px 0"></div>
           <label>인증 반경 (m)</label>
           <input id="radius" class="inp" type="number" min="50" max="1000" step="10">
           <button class="btn" id="setHere">📍 지금 위치를 지점으로 저장</button>
           <button class="btn gray" id="setRadius">반경만 저장</button>
+        </div>
+        <div class="card">
+          <h3>🏢 사무실 인터넷 등록 (컴퓨터 출근용)</h3>
+          <p class="muted">사무실 와이파이·유선 인터넷을 등록하면, 그 네트워크에 연결된 컴퓨터·휴대폰은 위치 권한 없이 출근할 수 있어요. <b>반드시 사무실에서</b> 눌러주세요.</p>
+          <div id="ipNow" class="muted" style="margin:10px 0"></div>
+          <div id="ipList"></div>
+          <button class="btn" id="ipAdd">지금 이 인터넷을 사무실로 등록</button>
         </div>
       </div>
     </div>
@@ -408,6 +415,7 @@ async function loadMe() {
     st = `${rec.check_in.slice(11, 16)} 출근 ${pill(rec.status)} · ${rec.check_out.slice(11, 16)} 퇴근`;
   }
   $("cStatus").innerHTML = st;
+  rpc("att_net_status", { p_token: token }).then(n => { if (n.office && $("inBtn").dataset.mode === "in") $("gpsInfo").textContent = "🏢 사무실 네트워크 연결됨 · 위치 권한 없이 바로 출근돼요"; }).catch(() => {});
   const m = d.month; $("mDays").textContent = m.days; $("mLate").textContent = m.late;
   $("mRate").textContent = m.days ? Math.round((m.days - m.late) / m.days * 100) + "%" : "-";
 }
@@ -420,15 +428,18 @@ $("inBtn").onclick = async () => {
     const n = kst(); const [eh, em] = SET.end_time.split(":").map(Number);
     if (n.getHours() * 60 + n.getMinutes() < eh * 60 + em && !confirm(`퇴근 시간(${SET.end_time.slice(0, 5)}) 전입니다. 퇴근 처리할까요?`)) return;
   }
-  $("inBtn").disabled = true; $("gpsInfo").textContent = "📍 위치 확인 중…";
-  let c = null;
-  try { c = await getPos(); }
-  catch (e) { if (mode === "in") { $("gpsInfo").textContent = e.message; $("inBtn").disabled = false; return; } }
+  $("inBtn").disabled = true;
+  let c = null, onNet = false;
+  try { onNet = (await rpc("att_net_status", { p_token: token })).office; } catch (e) {}
+  if (!onNet) {
+    $("gpsInfo").textContent = "📍 위치 확인 중…";
+    try { c = await getPos(); } catch (e) { if (mode === "in") $("gpsInfo").textContent = e.message; }
+  } else { $("gpsInfo").textContent = "🏢 사무실 네트워크 확인 중…"; }
   try {
     if (mode === "in") {
-      const r = await rpc("att_check_in", { p_token: token, p_lat: c.latitude, p_lng: c.longitude, p_acc: c.accuracy });
+      const r = await rpc("att_check_in", { p_token: token, p_lat: c?.latitude ?? null, p_lng: c?.longitude ?? null, p_acc: c?.accuracy ?? null });
       toast(r.status === "지각" ? `${r.time} 출근 · 지각 처리되었습니다` : `${r.time} 출근 완료! 오피스 자리에 캐릭터가 앉았어요 🔥`);
-      $("gpsInfo").textContent = `지점과 거리 ${r.dist}m`;
+      $("gpsInfo").textContent = r.method === "IP" ? "🏢 사무실 네트워크로 인증됨" : r.dist != null ? `📍 지점과 거리 ${r.dist}m` : "";
     } else {
       const r = await rpc("att_check_out", { p_token: token, p_lat: c?.latitude ?? null, p_lng: c?.longitude ?? null, p_acc: c?.accuracy ?? null });
       toast(`${r.time} 퇴근 완료. 수고하셨습니다!`); $("gpsInfo").textContent = "";
@@ -481,6 +492,7 @@ async function loadAdmin() {
     const d = await rpc("att_me", { p_token: token }); SET = d.settings;
     $("curLoc").textContent = SET.lat ? `현재 기준점: ${SET.lat.toFixed(5)}, ${SET.lng.toFixed(5)}` : "⚠ 아직 지점 위치가 설정되지 않았습니다.";
     $("radius").value = SET.radius_m;
+    renderIps(await rpc("att_net_status", { p_token: token }));
   }
 }
 function chips(el, list, cur, cb) {
@@ -504,7 +516,7 @@ function renderDay() {
   $("aBody").innerHTML = rows.map(r => { const s = dayState(r); const flag = r.check_in && r.in_acc !== null && r.in_acc <= 1 ? ' <span class="flag" title="GPS 정확도 비정상">⚠</span>' : "";
     return `<tr><td><b>${esc(r.name)}</b> <span class="muted">${esc(r.position)}</span></td><td class="muted hide-m">${esc(r.team)}</td>
     <td class="num">${r.check_in || "-"}</td><td class="num">${r.check_out || "-"}</td><td class="num">${pill(s)}${r.leave && !r.leave.includes("승인") ? `<div class="muted">${esc(r.leave)}</div>` : ""}</td>
-    <td class="num muted">${r.in_dist ?? "-"}${flag}</td><td><button class="sm g" onclick="openFix(${r.id})">수정</button></td></tr>`; }).join("");
+    <td class="num muted">${r.in_method === "IP" ? "🏢PC" : (r.in_dist ?? "-")}${r.in_method === "IP" ? "" : flag}</td><td><button class="sm g" onclick="openFix(${r.id})">수정</button></td></tr>`; }).join("");
 }
 function renderMonth() {
   const rows = MONTH.filter(r => teamFilter2 === "전체" || r.team === teamFilter2).sort((a, b) => b.late - a.late || a.sort - b.sort);
@@ -637,6 +649,20 @@ $("avaClose").onclick = () => $("avaModal").classList.add("hidden");
 $("avaSave").onclick = async () => {
   try { await rpc("att_set_avatar", { p_token: token, p_avatar: AVA }); $("avaModal").classList.add("hidden"); toast("캐릭터를 저장했어요!"); loadOffice(); }
   catch (e) { toast(e.message); }
+};
+
+function renderIps(n) {
+  $("ipNow").innerHTML = `현재 연결된 인터넷: <b>${esc(n.ip || "확인 불가")}</b> ${n.office ? '<span class="pill p-정상">등록됨</span>' : '<span class="pill p-미출근">미등록</span>'}`;
+  const ips = n.ips || [];
+  $("ipList").innerHTML = ips.length ? ips.map(ip => `<div class="leaveitem"><span>🏢 ${esc(ip)}</span><button class="sm no" onclick="removeIp('${esc(ip)}')">삭제</button></div>`).join("") : '<p class="muted">등록된 사무실 인터넷이 없습니다.</p>';
+}
+$("ipAdd").onclick = async () => {
+  if (!confirm("지금 연결된 인터넷을 사무실 네트워크로 등록할까요? (집·카페에서 누르면 안 됩니다)")) return;
+  try { await rpc("att_admin_office_ip", { p_token: token, p_action: "add", p_ip: null }); toast("사무실 인터넷을 등록했어요"); renderIps(await rpc("att_net_status", { p_token: token })); } catch (e) { toast(e.message); }
+};
+window.removeIp = async ip => {
+  if (!confirm(`${ip} 를 삭제할까요?`)) return;
+  try { await rpc("att_admin_office_ip", { p_token: token, p_action: "remove", p_ip: ip }); renderIps(await rpc("att_net_status", { p_token: token })); } catch (e) { toast(e.message); }
 };
 
 boot();
