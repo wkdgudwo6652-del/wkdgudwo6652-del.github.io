@@ -156,6 +156,28 @@ th,td,.pill,.sm{white-space:nowrap}
 .sp-empty{color:#8a8277;text-align:center;padding:24px 0;font-size:14px}
 .sp-note{color:#8a8277;font-size:11.5px;line-height:1.5;margin-top:8px;padding-top:8px;border-top:1px solid #f2ede4}
 
+/* 근무 현황 보드 */
+.binfo{display:flex;gap:10px;background:#eef5ff;border:1px solid #cfe0fb;border-left:4px solid var(--blue);border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.6;color:#2a3a52}
+.row .sp{flex:1}
+.kb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:1000px){.kb{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:1560px){.kb{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:560px){.kb{grid-template-columns:1fr}}
+#teamChips{flex-wrap:wrap}#teamChips .chip{white-space:nowrap}
+.kcol{background:#fff;border-radius:14px;border-top:4px solid;padding:10px 8px 8px;min-height:180px;display:flex;flex-direction:column}
+.kcol h4{font-size:14.5px;display:flex;align-items:center;gap:6px;padding:2px 4px 8px}.kcol h4 em{font-style:normal;background:#eef1f5;border-radius:99px;padding:1px 8px;font-size:12px;color:#4b5563}
+.kcol .kl{overflow-y:auto;max-height:430px;display:flex;flex-direction:column;gap:7px}
+.kc{background:#f8f9fb;border:1px solid #eef1f5;border-radius:10px;padding:9px 10px;cursor:pointer;font-size:12.5px}.kc:hover{border-color:#c9d6ea;background:#f3f7fd}
+.kc .n{display:flex;align-items:center;gap:6px}.kc .n b{font-size:14px}.kc .n .av{width:24px;height:24px;flex:0 0 24px}
+.kc .t{color:var(--sub);margin:2px 0 6px}.kc .ln{margin-top:5px;color:#4b5563}
+.kc .on{color:#16a34a;font-weight:600}.kc .offl{color:#8a94a3}
+.kc .tm.late{color:#e8590c;font-weight:700}
+.kempty{color:var(--sub);font-size:13px;padding:6px 4px}
+.mb{display:inline-block;font-size:11px;font-weight:700;background:#eef1f5;color:#4b5563;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:1px}
+.mb.ip{background:#e7f0ff;color:#1f5fcc}.mb.gps{background:#e8f8ef;color:#13803d}.mb.fx{background:#fff1e6;color:#c2410c}
+table.rec td{vertical-align:top;padding-top:10px;padding-bottom:10px}table.rec small{display:block;color:var(--sub);font-size:11.5px;margin-top:2px}
+.nr{color:#e8590c;font-weight:700}
+@media(min-width:900px){#app main > #tab-admin{max-width:1400px}}
+
 /* 캘린더 */
 .calwrap{display:grid;grid-template-columns:1fr;gap:14px}
 .calside{background:#fff;border-radius:16px;padding:16px;display:none}
@@ -358,18 +380,16 @@ th,td,.pill,.sm{white-space:nowrap}
       </div>
 
       <div id="a-day">
-        <div class="card">
-          <div class="row" style="margin-bottom:12px"><input type="date" id="aDate" class="inp" style="flex:0 0 170px"><span class="muted" id="aScope"></span></div>
-          <div class="summary">
-            <div class="stat"><b id="sIn" style="color:var(--ok)">0</b><span>출근</span></div>
-            <div class="stat"><b id="sLate" style="color:var(--late)">0</b><span>지각</span></div>
-            <div class="stat"><b id="sOff" style="color:var(--blue)">0</b><span>외근·휴무</span></div>
-            <div class="stat"><b id="sNo">0</b><span>미출근</span></div>
-          </div>
-          <div class="chips" id="teamChips"></div>
-          <div class="tw"><table><thead><tr><th>이름</th><th class="hide-m">팀</th><th class="num">출근</th><th class="num">퇴근</th><th class="num">상태</th><th class="num">거리</th><th></th></tr></thead>
-          <tbody id="aBody"></tbody></table></div>
-          <p class="muted" style="margin-top:10px">거리 = 출근 시 지점과의 거리(m). <span class="flag">⚠</span> 표시는 GPS 정확도 값이 비정상(0m 등)이라 확인이 필요한 기록입니다.</p>
+        <input type="hidden" id="aDate">
+        <div class="binfo">ℹ️ <div><b>근무 상태와 접속 상태는 따로 봅니다.</b> 앱을 닫거나 인터넷이 잠깐 끊겨도 퇴근 처리되지 않아요 (🟢 접속 중 = 최근 3분 안에 앱 사용 / ⚪ 오프라인). [퇴근]을 누르지 않은 지난 날은 <b style="color:var(--late)">퇴근 미기록</b>으로 남습니다.</div></div>
+        <div class="row" style="margin:12px 0 10px"><span class="muted" id="aScope"></span><span class="sp"></span><span class="muted" id="bUpd"></span></div>
+        <div class="chips" id="teamChips"></div>
+        <div class="kb" id="kb"></div>
+        <div class="card" style="margin-top:14px">
+          <div class="row" style="margin-bottom:10px"><h3 style="flex:1;margin:0">📋 출퇴근 기록 (한국 시간)</h3>
+            <select id="rPeriod" class="inp" style="flex:0 0 130px;padding:9px 10px"><option value="0">오늘</option><option value="6" selected>최근 7일</option><option value="29">최근 30일</option></select></div>
+          <div class="tw"><table class="rec"><thead><tr><th>날짜</th><th>이름</th><th>출근</th><th>퇴근</th><th>근무지 (판단 근거)</th><th class="hide-m">비고</th><th></th></tr></thead>
+          <tbody id="recBody"></tbody></table></div>
         </div>
       </div>
 
@@ -540,7 +560,7 @@ $("nBtn").onclick = async () => {
 async function boot() {
   if (!token) { $("login").classList.remove("hidden"); return; }
   try { await loadMe(); } catch (e) { logout(); $("lErr").textContent = e.message; return; }
-  $("login").classList.add("hidden"); $("app").classList.remove("hidden");
+  $("login").classList.add("hidden"); $("app").classList.remove("hidden"); ping();
   $("whoName").textContent = `${ME.team} · ${ME.position} ${ME.name}`;
   if (ME.must_change_pin) $("pinModal").classList.remove("hidden");
   if (ME.role !== "staff") { $("navAdmin").classList.remove("hidden"); $("navAdminGrp").style.display = ""; }
@@ -642,7 +662,7 @@ $("aMonth").onchange = () => loadAdmin().catch(e => toast(e.message));
 async function loadAdmin() {
   rpc("att_admin_leaves", { p_token: token }).then(l => { const p = l.filter(x => x.status === "대기").length; $("pendCnt").textContent = p ? `(${p})` : ""; if (aView === "leaves") renderLeaves(l); });
   $("aScope").textContent = ME.role === "admin" ? "지점 전체" : `${ME.team}만 표시`;
-  if (aView === "day") { DAY = await rpc("att_admin_day", { p_token: token, p_date: $("aDate").value }); renderDay(); }
+  if (aView === "day") await loadBoard();
   if (aView === "month") { MONTH = await rpc("att_admin_month", { p_token: token, p_month: $("aMonth").value }); renderMonth(); }
   if (aView === "set") {
     const d = await rpc("att_me", { p_token: token }); SET = d.settings;
@@ -693,14 +713,17 @@ function renderLeaves(l) {
 }
 window.decide = async (id, ok) => { try { await rpc("att_admin_decide", { p_token: token, p_id: id, p_approve: ok }); toast(ok ? "승인했습니다" : "반려했습니다"); loadAdmin(); } catch (e) { toast(e.message); } };
 
-window.openFix = id => {
-  fixTarget = DAY.find(r => r.id === id); $("fxTitle").textContent = `${fixTarget.name} · ${$("aDate").value} 기록 수정`;
+window.openFix = (id, date) => {
+  fixDate = date || BOARD.today;
+  const r = date ? BOARD.records.find(x => x.staff_id === id && x.work_date === date) : null, p = BOARD.staff.find(x => x.id === id) || {};
+  fixTarget = r ? { id, name: r.name, check_in: r.check_in, check_out: r.check_out, status: r.status } : { id, name: p.name, check_in: p.check_in, check_out: p.check_out, status: p.status };
+  $("fxTitle").textContent = `${fixTarget.name} · ${fixDate} 기록 수정`;
   $("fxIn").value = fixTarget.check_in || ""; $("fxOut").value = fixTarget.check_out || ""; $("fxSt").value = fixTarget.status || "정상"; $("fxNote").value = "";
   $("fixModal").classList.remove("hidden");
 };
 $("fxClose").onclick = () => $("fixModal").classList.add("hidden");
 $("fxSave").onclick = async () => {
-  try { await rpc("att_admin_fix", { p_token: token, p_staff: fixTarget.id, p_date: $("aDate").value, p_in: $("fxIn").value, p_out: $("fxOut").value, p_status: $("fxSt").value, p_note: $("fxNote").value });
+  try { await rpc("att_admin_fix", { p_token: token, p_staff: fixTarget.id, p_date: fixDate, p_in: $("fxIn").value, p_out: $("fxOut").value, p_status: $("fxSt").value, p_note: $("fxNote").value });
     $("fixModal").classList.add("hidden"); toast("수정되었습니다"); loadAdmin(); } catch (e) { toast(e.message); }
 };
 $("fxPin").onclick = async () => {
@@ -856,6 +879,72 @@ function renderStaffPanel() {
 }
 $("spFilt").querySelectorAll("button").forEach(b => b.onclick = () => { spK = b.dataset.k; renderStaffPanel(); });
 $("spTeam").onchange = renderStaffPanel; $("spQ").oninput = renderStaffPanel;
+
+// ===== 근무 현황 보드 =====
+let BOARD = null, bTimer = null, fixDate = null;
+const KCOLS = [["absent", "🌙 출근 전", "#94a3b8"], ["in", "🏢 근무 중", "#22c55e"], ["late", "⏰ 지각", "#f97316"], ["field", "🚗 외근 중", "#3b82f6"], ["off", "🌴 휴무", "#a78bfa"], ["left", "🏠 퇴근", "#64748b"]];
+function bState(p) {
+  if (!p.check_in) return p.leave_kind ? (p.leave_kind === "외근" ? "field" : "off") : "absent";
+  if (p.check_out) return "left";
+  if (p.status === "외근") return "field";
+  return p.status === "지각" ? "late" : "in";
+}
+function ago(iso) {
+  if (!iso) return null; const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (m < 60) return `${Math.max(m, 1)}분 전`; if (m < 1440) return `${Math.floor(m / 60)}시간 전`; return `${Math.floor(m / 1440)}일 전`;
+}
+const isOnline = p => p.last_seen && Date.now() - new Date(p.last_seen).getTime() < 3 * 60000;
+function methodBadge(m, note) {
+  if (note && note.startsWith("수정:")) return '<span class="mb fx">수정</span>';
+  return { IP: '<span class="mb ip">PC·IP</span>', GPS: '<span class="mb gps">GPS</span>', "외근": '<span class="mb">외근</span>' }[m] || "";
+}
+async function loadBoard() {
+  const t = kst(), to = ymd(t), f = new Date(t); f.setDate(f.getDate() - (+$("rPeriod").value));
+  BOARD = await rpc("att_admin_board", { p_token: token, p_from: ymd(f), p_to: to });
+  $("bUpd").textContent = `${pad(t.getHours())}:${pad(t.getMinutes())} 기준 · 30초마다 자동 갱신`;
+  renderBoard();
+  clearInterval(bTimer);
+  bTimer = setInterval(() => { if (!$("tab-admin").classList.contains("hidden") && aView === "day" && !document.hidden) loadBoard().catch(() => {}); }, 30000);
+}
+function renderBoard() {
+  const all = BOARD.staff;
+  chips($("teamChips"), all, teamFilter, t => { teamFilter = t; renderBoard(); });
+  const rows = all.filter(p => teamFilter === "전체" || p.team === teamFilter);
+  $("kb").innerHTML = KCOLS.map(([k, label, col]) => {
+    const ms = rows.filter(p => bState(p) === k);
+    if (k === "late" || k === "in" || k === "left") ms.sort((a, b) => (b.check_in || "").localeCompare(a.check_in || ""));
+    return `<div class="kcol" style="border-top-color:${col}"><h4>${label} <em>${ms.length}</em></h4><div class="kl">${ms.length ? ms.map(p => {
+      const st = bState(p), on = isOnline(p);
+      const pl = { absent: "출근 전", in: "근무 · 퍼스트지점", late: "근무 · 지각", field: "외근", off: p.leave_kind || "휴무", left: "퇴근" }[st];
+      const net = p.last_office === true ? "퍼스트지점 네트워크" : p.last_office === false ? "회사 외 네트워크" : "";
+      return `<div class="kc" onclick="openFix(${p.id})"><div class="n"><span class="av">${avatarSVG(avaOf(p))}</span><b>${esc(p.name)}</b><span class="muted">${esc(p.position)}</span></div>
+        <div class="t">${esc(p.team)}</div><span class="sp-pill ${st === "late" ? "late" : st}">${esc(pl)}</span>
+        ${p.check_in ? `<div class="ln">출근 <span class="tm ${p.status === "지각" ? "late" : ""}">${p.check_in}</span>${methodBadge(p.in_method)}${p.check_out ? ` · 퇴근 ${p.check_out}` : ""}</div>` : ""}
+        <div class="ln">${on ? `<span class="on">🟢 접속 중</span>${p.device ? " · " + p.device : ""}${net ? " · " + net : ""}` : `<span class="offl">⚪ 오프라인${p.last_seen ? " · " + ago(p.last_seen) : " · 접속 기록 없음"}</span>`}</div></div>`;
+    }).join("") : '<div class="kempty">없음</div>'}</div></div>`;
+  }).join("");
+  const recs = BOARD.records.filter(r => teamFilter === "전체" || r.team === teamFilter);
+  $("recBody").innerHTML = recs.length ? recs.map(r => {
+    const d = new Date(r.work_date + "T00:00:00"), past = r.work_date < BOARD.today;
+    const fx = r.note && r.note.startsWith("수정:");
+    const place = fx && !r.in_method ? `관리자 수정<small>${esc(r.note.slice(3))}</small>`
+      : r.in_method === "IP" ? `퍼스트지점<small>사무실 IP 일치</small>`
+      : r.in_method === "GPS" ? `퍼스트지점<small>GPS · 지점에서 ${r.in_dist ?? "?"}m</small>`
+      : r.in_method === "외근" ? `외근 · 현장<small>승인된 외근으로 출근</small>` : `-`;
+    const memo = [r.first_seen && `첫 접속 ${r.first_seen}`, `출근 버튼 ${r.check_in}`, r.check_out && `퇴근 버튼 ${r.check_out}`, r.last_seen && `마지막 활동 ${r.last_seen}`, r.device].filter(Boolean).join(" · ");
+    return `<tr><td>${d.getMonth() + 1}/${d.getDate()} (${WD[d.getDay()]})</td><td><b>${esc(r.name)}</b><small>${esc(r.team)}</small></td>
+      <td><span class="${r.status === "지각" ? "nr" : ""}">${r.check_in}</span>${methodBadge(r.in_method, r.note)}${r.status === "지각" ? '<small style="color:#e8590c">지각</small>' : ""}</td>
+      <td>${r.check_out ? r.check_out : past ? '<span class="nr">퇴근 미기록</span>' : '<span class="muted">-</span>'}</td>
+      <td>${place}</td><td class="hide-m"><small style="margin:0">${esc(memo)}</small></td>
+      <td><button class="sm g" onclick="openFix(${r.staff_id},'${r.work_date}')">수정</button></td></tr>`;
+  }).join("") : '<tr><td colspan="7" class="muted" style="text-align:center;padding:24px">기록이 없습니다</td></tr>';
+}
+$("rPeriod").onchange = () => loadBoard().catch(e => toast(e.message));
+
+// ===== 접속 상태 (하트비트) =====
+const DEVICE = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "모바일" : "PC";
+function ping() { if (token && !document.hidden) rpc("att_ping", { p_token: token, p_device: DEVICE }).catch(() => {}); }
+setInterval(ping, 60000); document.addEventListener("visibilitychange", ping);
 
 // ===== 캘린더 =====
 const CATS = [["회의·면담", "#2563eb"], ["교육", "#7c3aed"], ["시책·행사", "#db2777"], ["고객 미팅", "#0891b2"], ["출고", "#16a34a"], ["리쿠르팅", "#ea580c"], ["생일", "#dc2626"], ["개인", "#64748b"], ["기타", "#94a3b8"]];
