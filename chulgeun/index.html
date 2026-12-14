@@ -726,6 +726,7 @@ $("lBtn").onclick = async () => {
   $("lErr").textContent = ""; $("lBtn").disabled = true;
   try {
     const d = await rpc("att_login", { p_phone: $("lPhone").value, p_pin: $("lPin").value });
+    if (!d || d.error || !d.token) throw new Error((d && d.error) || "로그인에 실패했습니다.");
     token = d.token; localStorage.setItem("att_token", token); await boot();
   } catch (e) { $("lErr").textContent = e.message; }
   $("lBtn").disabled = false;
