@@ -163,8 +163,8 @@ export function grow(snapshot, today) {
       .map((i) => i.id),
     ...grants,
   ]);
-  const totals = {},
-    dates = {},
+  const totals = Object.create(null),
+    dates = Object.create(null),
     ledger = {},
     months = {};
   let xp = Number(adjustment),
@@ -180,7 +180,7 @@ export function grow(snapshot, today) {
       goal: +(d.calls >= (d.goal ?? config.goal ?? 100)),
       revenue: Math.floor((d.revenue || 0) / 1000000),
     };
-    let points = 0;
+    let points = Number(d.bonus || 0);
     for (const k of Object.keys(rates))
       points += (Number(counts[k]) || 0) * rule[k];
     ledger[date] = points;
@@ -203,7 +203,7 @@ export function grow(snapshot, today) {
       totals[k] = (totals[k] || 0) + (Number(d[k] ?? counts[k]) || 0);
     if (d.scheduled) streak = d.in ? streak + 1 : 0;
     totals.streak = Math.max(totals.streak || 0, streak);
-    months[m] = (months[m] || 0) + (d.revenue || 0);
+    months[m] = (months[m] || 0) + Number(d.revenue || 0);
     totals.monthly = Math.max(totals.monthly || 0, months[m]);
     totals.daily = Math.max(totals.daily || 0, d.calls || 0);
     for (const i of d.winners || []) totals["winner" + i] = 1;
