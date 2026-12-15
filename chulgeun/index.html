@@ -357,6 +357,7 @@ table.rec td{vertical-align:top;padding-top:10px;padding-bottom:10px}table.rec s
 
 
     <!-- 오피스 탭 -->
+    <div id="tab-town" class="hidden"></div>
     <div id="tab-office">
       <div class="pushban hidden" id="pushBan">📲 <div><b>휴대폰 알림을 켜주세요</b><br>휴가 승인·반려, 업무 요청, 출근 체크 알림을 받을 수 있어요.</div><button class="sm" id="pushBanOn">켜기</button><button class="x" id="pushBanX">×</button></div>
       <div class="card">
@@ -560,6 +561,7 @@ table.rec td{vertical-align:top;padding-top:10px;padding-bottom:10px}table.rec s
     <div class="sbrand"><img id="sideLogo" alt="KS"><div><b>KS FIRST OFFICE</b><small>KS오토플랜 퍼스트지점</small></div></div>
     <div class="sgrp">기본</div>
     <button data-t="office" data-name="오피스" class="on"><span class="ic">🏢</span>오피스</button>
+    <button data-t="town" data-name="딜러타운"><span class="ic">🏎️</span>딜러타운</button>
     <button data-t="work" data-name="내 업무"><span class="ic">✅</span>내 업무</button>
     <button data-t="cal" data-name="캘린더"><span class="ic">📆</span>캘린더</button>
     <button data-t="history" data-name="출근 기록"><span class="ic">📋</span>출근 기록</button>
@@ -732,7 +734,7 @@ $("lBtn").onclick = async () => {
   $("lBtn").disabled = false;
 };
 $("lPin").addEventListener("keydown", e => { if (e.key === "Enter") $("lBtn").click(); });
-function logout() { if (token) rpc("att_logout", { p_token: token }).catch(() => {}); token = null; localStorage.removeItem("att_token"); $("app").classList.add("hidden"); $("login").classList.remove("hidden"); }
+function logout() { townEpoch++; $("tab-town").replaceChildren(); if (token) rpc("att_logout", { p_token: token }).catch(() => {}); token = null; localStorage.removeItem("att_token"); $("app").classList.add("hidden"); $("login").classList.remove("hidden"); }
 $("logout").onclick = e => { e.preventDefault(); logout(); };
 
 $("nBtn").onclick = async () => {
@@ -761,7 +763,7 @@ async function boot() {
 }
 async function loadMe() {
   const d = await rpc("att_me", { p_token: token });
-  ME = d.me; SET = d.settings;
+  ME = d.me; SET = d.settings; townEnabled = d.dealer_town_version === 1;
   const rec = d.record, lv = d.leave_today;
   const btn = $("inBtn");
   let st = "";
@@ -822,15 +824,35 @@ function syncIO() {
 $("oIn").onclick = () => { if (["in", "back"].includes($("inBtn").dataset.mode)) $("inBtn").click(); };
 $("oOut").onclick = () => { if ($("inBtn").dataset.mode === "out") $("inBtn").click(); };
 
+// ===== 딜러타운 =====
+let townEnabled = false, townEpoch = 0;
+async function loadTown() {
+  const root = $("tab-town"), epoch = ++townEpoch, session = token;
+  const active = () => epoch === townEpoch && session === token && !!session;
+  root.textContent = "딜러타운을 불러오는 중…";
+  try {
+    const { mount } = await import("./town/app.js");
+    if (!active()) return;
+    await mount({ root, active, avatar: avatarSVG, esc, user: ME.id, admin: ME.role === "admin",
+      date: () => ymd(kst()),
+      history: month => rpc("att_my_history", { p_token: session, p_month: month }),
+      request: townEnabled ? (action, payload) => rpc("att_dealer_town", {
+        p_token: session, p_action: action, p_payload: payload
+      }) : null });
+  } catch {
+    if (active()) root.textContent = "딜러타운을 불러오지 못했습니다. 탭을 다시 열어 주세요.";
+  }
+}
+
 // ===== 탭 =====
 const sideOpen = o => { $("nav").classList.toggle("open", o); $("sideDim").classList.toggle("on", o); };
 $("menuBtn").onclick = () => sideOpen(true); $("sideDim").onclick = () => sideOpen(false);
 document.querySelectorAll("#nav button").forEach(b => b.onclick = () => {
   document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("on", x === b));
-  ["home", "office", "work", "cal", "history", "leave", "admin", "lv"].forEach(t => $("tab-" + t).classList.toggle("hidden", t !== b.dataset.t));
+  ["home", "office", "town", "work", "cal", "history", "leave", "admin", "lv"].forEach(t => $("tab-" + t).classList.toggle("hidden", t !== b.dataset.t));
   $("pgTitle").textContent = b.dataset.name; sideOpen(false);
   window.scrollTo(0, 0);
-  ({ home: loadMe, office: async () => { syncIO(); await loadOffice(); }, work: loadWork, cal: loadCal, history: loadHistory, leave: async () => { await loadMe(); await loadHistory(); }, admin: loadAdmin, lv: loadLv })[b.dataset.t]().catch(e => toast(e.message));
+  ({ home: loadMe, town: loadTown, office: async () => { syncIO(); await loadOffice(); }, work: loadWork, cal: loadCal, history: loadHistory, leave: async () => { await loadMe(); await loadHistory(); }, admin: loadAdmin, lv: loadLv })[b.dataset.t]().catch(e => toast(e.message));
 });
 try { $("sideLogo").src = document.querySelector(".bhead .logo img").src; } catch (e) {}
 
