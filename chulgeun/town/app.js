@@ -163,6 +163,12 @@ ${btn("daily", "일일 정산 →", true)} ${btn("refresh", "새로고침")}</ar
 ${rows.map((r, i) => "<div>" + btn("peer:" + i, (r.rank === 1 ? "👑 " : "") + r.rank + "위 · " + r.profile.name + " · Lv." + r.level, peer === i) + "</div>").join("") || "<p>공개된 순위가 없습니다.</p>"}
 <small>월 마감 후 부문별 1위에게 전용 왕관과 칭호 지급</small></article>${rows[peer] ? profile(rows[peer].profile, rows[peer].level, false) : ""}`;
   }
+  let manager;
+  if (admin && request && data.management) {
+    const { management } = await import("./management.js");
+    manager = management;
+    pages.admin = "관리";
+  }
   function render() {
     if (!active()) return;
     const editing = ["edit", "car"].includes(page);
@@ -173,10 +179,11 @@ ${rows.map((r, i) => "<div>" + btn("peer:" + i, (r.rank === 1 ? "👑 " : "") + 
       .join("")}</nav>
 ${request ? "" : "<aside>이번 달 출퇴근 기준 예상치 · 외형은 이 기기에만 저장됩니다. 영업 실적·공식 보상·순위는 서버 연결 대기 중입니다.</aside>"}
 <div role="status">${esc(notice)}</div>${celebrate}
-<div class="layout"><div class="hero">${profile(draft, game.lv, true)}</div><div>${editing ? editor() : page === "daily" ? daily() : page === "badges" ? '<div class="grid">' + game.progress.map(badge).join("") + "</div>" : page === "hall" ? hall() : home()}</div></div>`;
+<div class="layout"><div class="hero">${profile(draft, game.lv, true)}</div><div>${editing ? editor() : page === "daily" ? daily() : page === "badges" ? '<div class="grid">' + game.progress.map(badge).join("") + "</div>" : page === "hall" ? hall() : page === "admin" ? manager(data, esc) : home()}</div></div>`;
   }
+  view.onsubmit = (e) => e.preventDefault();
   view.oninput = (e) => {
-    if (["name", "title"].includes(e.target.name))
+    if (["edit","car"].includes(page) && ["name", "title"].includes(e.target.name))
       draft[e.target.name] = e.target.value;
   };
   async function update(action, payload) {
@@ -239,6 +246,11 @@ ${request ? "" : "<aside>이번 달 출퇴근 기준 예상치 · 외형은 이 
         const points = game.ledger[today] || 0;
         const up = game.lv > level(game.xp - points, data.config?.levels).lv;
         celebrate = `<div class="reward">${request ? "정산 완료" : "예상"} +${num(points)} EXP ${up ? "<strong>✦ LEVEL UP! Lv." + game.lv + "</strong>" : ""}</div>`;
+      } else if (a === "manage" && manager) {
+        const form = e.target.closest("form");
+        if (!form.reportValidity()) return;
+        await update("manage", Object.fromEntries(new FormData(form)));
+        notice = "관리 설정이 반영되었습니다.";
       }
     } catch {
       notice = "요청을 완료하지 못했습니다. 새로고침 후 다시 확인하세요.";
