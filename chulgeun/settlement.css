@@ -1,0 +1,154 @@
+:host {
+  display: block;
+  font:
+    14px/1.55 system-ui,
+    sans-serif;
+  color: #172b48;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+header,
+section {
+  border-radius: 18px;
+  padding: 22px;
+  margin-bottom: 16px;
+  background: white;
+  border: 1px solid #e2e9f3;
+}
+header,
+.row,
+footer,
+.tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+header {
+  background: #102c52;
+  color: white;
+}
+h2,
+h3,
+p {
+  margin: 0;
+}
+h2 {
+  font-size: 25px;
+  margin: 2px 0;
+}
+header small {
+  letter-spacing: 2px;
+  color: #88e1d2;
+  font-weight: 800;
+}
+button,
+input {
+  font: inherit;
+  color: #142e51;
+  background: white;
+  border: 1px solid #ccd8e6;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+button {
+  font-weight: 700;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.65;
+}
+.primary {
+  background: #2158ce;
+  color: white;
+  border-color: #2158ce;
+}
+#close {
+  color: white;
+  background: #09685f;
+  border-color: #09685f;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 18px 0;
+}
+.grid input,
+strong {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  font-size: 21px;
+  font-weight: 700;
+}
+#totals > div {
+  background: #edf7f6;
+  color: #10524c;
+  padding: 14px;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+small,
+#empty {
+  color: #506581;
+  font-size: 13px;
+}
+#state {
+  color: #15449d;
+  background: #eaf2ff;
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-weight: 700;
+}
+#notice:not(:empty) {
+  padding: 12px;
+  background: #e9effc;
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin-top: 12px;
+}
+td,
+th {
+  text-align: right;
+  border-bottom: 1px solid #e1e8f3;
+  padding: 10px 2px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+td:first-child,
+th:first-child {
+  text-align: left;
+  width: 28%;
+}
+#empty {
+  text-align: center;
+  padding-top: 16px;
+}
+@media (max-width: 620px) {
+  header,
+  section {
+    padding: 15px;
+  }
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .primary,
+  .tools {
+    width: 100%;
+  }
+  .tools input {
+    flex: 1;
+  }
+  table {
+    font-size: 13px;
+  }
+}
