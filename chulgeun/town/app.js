@@ -3,7 +3,14 @@ import { garage } from "./garage.js";
 const num = (n) =>
   n == null ? "연동 대기" : Number(n).toLocaleString("ko-KR");
 const bar = (value, max) =>
-  `<progress value="${Math.min(value, max)}" max="${max}"></progress>`;
+  `<progress value="${Math.min(value, max)}" max="${Number(max)}"></progress>`;
+function readProfile(key) {
+  try {
+    return JSON.parse(localStorage.getItem(key) || "{}").profile;
+  } catch {
+    return null;
+  }
+}
 export async function mount({
   root,
   active,
@@ -22,7 +29,7 @@ export async function mount({
     ? await request("read", {})
     : {
         days: attendance((await history(today.slice(0, 7))).records),
-        ...JSON.parse(localStorage.getItem(key) || "{}"),
+        profile: readProfile(key),
       };
   if (!active()) return;
   const host = document.createElement("div");
@@ -83,7 +90,7 @@ export async function mount({
     return (
       garage(look(p, own), lv, avatar) +
       `<article><strong>${esc(p.name)} · Lv.${Number(lv)}</strong>　${esc(p.title || (own ? game.title : ""))}
-${own ? bar(game.rest, game.need || 1) + "<small>" + num(game.xp) + " EXP · " + (game.need ? num(game.need - game.rest) + " EXP 후 레벨업" : "최고 레벨") + "</small>" : ""}
+${own ? bar(game.need ? game.rest : 1, game.need || 1) + "<small>" + num(game.xp) + " EXP · " + (game.need ? num(game.need - game.rest) + " EXP 후 레벨업" : "최고 레벨") + "</small>" : ""}
 <p>${Object.keys(slots)
         .map((k) => esc(item(p[k])?.name))
         .join(" · ")}</p></article>`
@@ -183,6 +190,7 @@ ${request ? "" : "<aside>이번 달 출퇴근 기준 예상치 · 외형은 이 
     if (request) {
       const next = await request(action, { ...payload, version: data.version });
       if (!active()) return;
+      if (action === "save" && !next.profile) throw Error();
       grow(next, today);
       data = next;
     } else if (action === "save") {
@@ -238,7 +246,7 @@ ${request ? "" : "<aside>이번 달 출퇴근 기준 예상치 · 외형은 이 
         if (request && !data.settled?.includes(today)) throw Error();
         const points = game.ledger[today] || 0;
         const up = game.lv > level(game.xp - points, data.config?.levels).lv;
-        celebrate = `<div class="reward">${request ? "정산 완료" : "예상"} +${num(points)} EXP ${up ? "<strong>✦ LEVEL UP! Lv." + game.lv + "</strong>" : ""}</div>`;
+        celebrate = `<div class="reward" role="status">${request ? "정산 완료" : "예상"} +${num(points)} EXP ${up ? "<strong>✦ LEVEL UP! Lv." + game.lv + "</strong>" : ""}</div>`;
       }
     } catch {
       notice = "요청을 완료하지 못했습니다. 새로고침 후 다시 확인하세요.";
@@ -246,6 +254,22 @@ ${request ? "" : "<aside>이번 달 출퇴근 기준 예상치 · 외형은 이 
       busy = false;
       view.inert = false;
       render();
+      if (celebrate && active()) {
+        const reward = view.querySelector(".reward");
+        reward.scrollIntoView({ block: "center" });
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          const meter = view.querySelector(".hero progress");
+          const end = meter.value;
+          const start = performance.now();
+          function animate(now) {
+            if (!meter.isConnected) return;
+            const t = Math.min(1, Math.max(0, (now - start) / 900));
+            meter.value = end * t;
+            if (t < 1) requestAnimationFrame(animate);
+          }
+          requestAnimationFrame(animate);
+        }
+      }
     }
   };
   render();

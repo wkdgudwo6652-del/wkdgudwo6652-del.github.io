@@ -32,7 +32,7 @@ export function garage(look, lv, avatar) {
 <g transform="translate(40 92) skewY(-21)" fill="${gold}"><rect y="-42" width="117" height="6"/><text font-size="32" font-weight="1000" letter-spacing="2">DEALER</text><text y="32" font-size="30" font-weight="1000">TOWN</text></g>
 <path d="M0 186L301 66L680 202M303 0V65M632 0V183" stroke="${gold}" stroke-width="6" fill="none"/>
 <path d="M275 208L429 137L635 219L489 301Z" stroke="#93b4de" stroke-width="3" fill="#263958"/>
-<g transform="translate(320 198) skewY(21)">
+<g transform="translate(${car === 1 ? 360 : 320} 198) skewY(21) scale(${[0.93, 0.72, 0.9, 1, 1.09, 1.05, 1.02, 1.1][car]} ${car === 5 ? 1.2 : 1})">
 <path fill="#10192f" d="M-15 15L68 -55H278L198 28H0Z"/>
 <path fill="${paint}" d="M0 6V-28L61 -${height + 39}H206L275 -58V-23L202 19Z"/>
 <path fill="#16294a" d="M22 -29L70 -${height + 32}H167L213 -48L163 -22H33Z"/>
