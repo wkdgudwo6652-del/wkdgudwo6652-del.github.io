@@ -392,6 +392,7 @@ table.rec td{vertical-align:top;padding-top:10px;padding-bottom:10px}table.rec s
     </div>
 
     <!-- 내 업무 탭 -->
+    <div id="tab-settlement" class="hidden"></div>
     <div id="tab-work" class="hidden">
       <div class="wkhead"><h2>내 업무</h2><span class="muted" id="wkDate"></span><span class="sp" style="flex:1"></span><button class="newreq hidden" id="rqNew">📨 새 요청</button></div>
       <div class="wseg" id="wSeg"><button data-w="todo" class="on">내가 할 일 <em id="wcTodo">0</em></button><button data-w="sent" id="wSentBtn" class="hidden">내가 요청한 일 <em id="wcSent">0</em></button><button data-w="rep">오늘 업무 보고 <em id="wcRep">미보고</em></button><button data-w="inbox" id="wInboxBtn" class="hidden">받은 보고 <em id="wcInbox">0</em></button></div>
@@ -561,6 +562,7 @@ table.rec td{vertical-align:top;padding-top:10px;padding-bottom:10px}table.rec s
     <div class="sgrp">기본</div>
     <button data-t="office" data-name="오피스" class="on"><span class="ic">🏢</span>오피스</button>
     <button data-t="work" data-name="내 업무"><span class="ic">✅</span>내 업무</button>
+    <button data-t="settlement" data-name="정산관리"><span class="ic">🧾</span>정산관리</button>
     <button data-t="cal" data-name="캘린더"><span class="ic">📆</span>캘린더</button>
     <button data-t="history" data-name="출근 기록"><span class="ic">📋</span>출근 기록</button>
     <button data-t="leave" data-name="외근·휴무 신청"><span class="ic">📝</span>외근·휴무 신청</button>
@@ -743,7 +745,30 @@ $("nBtn").onclick = async () => {
 };
 
 // ===== 메인 =====
+let settlementEpoch = 0;
+function clearSettlement() {
+  settlementEpoch++;
+  $("tab-settlement").replaceChildren();
+}
+async function loadSettlement() {
+  const root = $("tab-settlement"), epoch = settlementEpoch, session = token;
+  const active = () => epoch === settlementEpoch && !!session && token === session;
+  root.textContent = "정산을 불러오는 중입니다…";
+  try {
+    const { mount } = await import("./settlement.js");
+    if (!active()) return;
+    mount(root, {
+      active, team: ME.team, tl: ME.position === "TL",
+      today: () => ymd(kst()),
+      request: ME.settlement_version === 1 ? args =>
+        rpc("att_team_settlement", { p_token: session, ...args }) : null
+    });
+  } catch {
+    if (active()) root.textContent = "정산관리를 열 수 없습니다. 탭을 다시 선택하세요.";
+  }
+}
 async function boot() {
+  clearSettlement();
   if (!token) { $("login").classList.remove("hidden"); return; }
   try { await loadMe(); } catch (e) { logout(); $("lErr").textContent = e.message; return; }
   $("login").classList.add("hidden"); $("app").classList.remove("hidden"); ping();
@@ -757,6 +782,7 @@ async function boot() {
   syncIO(); loadOffice().catch(e => toast(e.message));
   loadNotis().catch(() => {});
   try { if (pushOK()) navigator.serviceWorker.register("sw.js").catch(() => {}); } catch (e) {}
+  if (!$("tab-settlement").classList.contains("hidden")) openTab("office");
   const qt = new URLSearchParams(location.search).get("tab"); if (qt && qt !== "office") setTimeout(() => openTab(qt), 300);
 }
 async function loadMe() {
@@ -829,6 +855,12 @@ document.querySelectorAll("#nav button").forEach(b => b.onclick = () => {
   document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("on", x === b));
   ["home", "office", "work", "cal", "history", "leave", "admin", "lv"].forEach(t => $("tab-" + t).classList.toggle("hidden", t !== b.dataset.t));
   $("pgTitle").textContent = b.dataset.name; sideOpen(false);
+  clearSettlement();
+  $("tab-settlement").classList.toggle("hidden", b.dataset.t !== "settlement");
+  if (b.dataset.t === "settlement") {
+    window.scrollTo(0, 0);
+    return loadSettlement();
+  }
   window.scrollTo(0, 0);
   ({ home: loadMe, office: async () => { syncIO(); await loadOffice(); }, work: loadWork, cal: loadCal, history: loadHistory, leave: async () => { await loadMe(); await loadHistory(); }, admin: loadAdmin, lv: loadLv })[b.dataset.t]().catch(e => toast(e.message));
 });
@@ -1631,6 +1663,9 @@ async function goOfficeAndPlay() {
   const me = OFFICE?.staff.find(p => p.id === OFFICE.me); if (me) playArrival(me, false);
 }
 
+new MutationObserver(() => {
+  if ($("app").classList.contains("hidden")) clearSettlement();
+}).observe($("app"), { attributes: true, attributeFilter: ["class"] });
 boot();
 </script>
 </body>
